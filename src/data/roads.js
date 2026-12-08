@@ -165,10 +165,6 @@ export const ROADS = [
     "width": 8,
     "points": [
       [
-        -380,
-        -125
-      ],
-      [
         -234,
         -125
       ],

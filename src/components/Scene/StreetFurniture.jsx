@@ -226,6 +226,23 @@ function MainEntranceArchway() {
         <meshStandardMaterial map={signTexture} roughness={0.45} />
       </mesh>
 
+      {/* Open Metal Gate Panels (folded fully to the sides so entrance is ALWAYS OPEN) */}
+      {[-1, 1].map((side) => (
+        <group
+          key={`main-open-panel-${side}`}
+          position={[3.4, 1.25, side * (span / 2 - 1.1)]}
+        >
+          <mesh castShadow>
+            <boxGeometry args={[4.4, 2.1, 0.16]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.65} roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 0.95, 0]}>
+            <boxGeometry args={[4.4, 0.14, 0.2]} />
+            <meshStandardMaterial color="#d4af37" metalness={0.5} roughness={0.4} />
+          </mesh>
+        </group>
+      ))}
+
       {/* Security Guard Cabin next to South Pillar */}
       <group position={[3.2, 0, span / 2 + 1.8]}>
         <mesh position={[0, 1.5, 0]} castShadow receiveShadow>
@@ -239,6 +256,134 @@ function MainEntranceArchway() {
         <mesh position={[0, 1.8, -1.42]}>
           <boxGeometry args={[2.0, 1.1, 0.08]} />
           <meshStandardMaterial color="#1e3a52" metalness={0.75} roughness={0.2} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+/**
+ * Creates a crisp CanvasTexture for the Boys Hostel Gate signboard.
+ */
+function createBoysHostelSignTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#d4af37';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 42px "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('BOYS HOSTEL GATE', canvas.width / 2, 52);
+
+  ctx.fillStyle = '#f87171';
+  ctx.font = 'bold 22px Arial, sans-serif';
+  ctx.fillText('RESTRICTED ENTRY • CLOSED', canvas.width / 2, 94);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * Boys Hostel Security Gate at the NW Hostel boundary connecting
+ * Northern Perimeter Rd to NH 5 (x = -422, z = -172). ALWAYS CLOSED.
+ */
+function BoysHostelGate() {
+  const signTexture = useMemo(() => createBoysHostelSignTexture(), []);
+  const gateX = -422;
+  const gateZ = -172;
+  const span = 11.6;
+  const pillarH = 5.2;
+
+  return (
+    <group position={[gateX, 0, gateZ]} name="boys-hostel-gate">
+      {/* North & South Stone Gate Pillars */}
+      {[-span / 2, span / 2].map((pz, idx) => (
+        <group key={idx} position={[0, 0, pz]}>
+          <mesh position={[0, 0.35, 0]} castShadow receiveShadow>
+            <boxGeometry args={[2.0, 0.7, 2.0]} />
+            <meshStandardMaterial color="#64748b" roughness={0.88} />
+          </mesh>
+          <mesh position={[0, pillarH / 2 + 0.35, 0]} castShadow receiveShadow>
+            <boxGeometry args={[1.4, pillarH, 1.4]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.78} />
+          </mesh>
+          <mesh position={[0, pillarH + 0.5, 0]} castShadow>
+            <boxGeometry args={[1.8, 0.4, 1.8]} />
+            <meshStandardMaterial color="#7a1820" roughness={0.65} />
+          </mesh>
+          {/* Gate Hinges */}
+          <mesh position={[0, 1.1, pz < 0 ? 0.76 : -0.76]}>
+            <cylinderGeometry args={[0.1, 0.1, 0.35, 8]} />
+            <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 2.2, pz < 0 ? 0.76 : -0.76]}>
+            <cylinderGeometry args={[0.1, 0.1, 0.35, 8]} />
+            <meshStandardMaterial color="#334155" metalness={0.8} roughness={0.3} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Overhead Signboard Beam */}
+      <mesh position={[0, 4.9, 0]} castShadow>
+        <boxGeometry args={[1.1, 1.3, span + 1.2]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.7} />
+      </mesh>
+      <mesh position={[-0.58, 4.9, 0]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[8.4, 1.1]} />
+        <meshStandardMaterial map={signTexture} roughness={0.45} />
+      </mesh>
+      <mesh position={[0.58, 4.9, 0]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[8.4, 1.1]} />
+        <meshStandardMaterial map={signTexture} roughness={0.45} />
+      </mesh>
+
+      {/* CLOSED Heavy Steel Double Gate Panels spanning across the entrance */}
+      {[-2.55, 2.55].map((panelZ, idx) => (
+        <group key={`closed-panel-${idx}`} position={[0, 1.45, panelZ]}>
+          {/* Solid lower steel kickplate */}
+          <mesh position={[0, -0.75, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.2, 0.9, 5.0]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.65} roughness={0.4} />
+          </mesh>
+          {/* Top & middle horizontal rails */}
+          <mesh position={[0, 0.95, 0]} castShadow>
+            <boxGeometry args={[0.22, 0.16, 5.0]} />
+            <meshStandardMaterial color="#7a1820" roughness={0.55} />
+          </mesh>
+          <mesh position={[0, 0.25, 0]} castShadow>
+            <boxGeometry args={[0.18, 0.12, 5.0]} />
+            <meshStandardMaterial color="#334155" metalness={0.65} roughness={0.4} />
+          </mesh>
+          {/* Vertical steel bars */}
+          {[-2.0, -1.2, -0.4, 0.4, 1.2, 2.0].map((bz, bi) => (
+            <mesh key={bi} position={[0, 0.35, bz]} castShadow>
+              <boxGeometry args={[0.12, 1.35, 0.12]} />
+              <meshStandardMaterial color="#0f172a" metalness={0.75} roughness={0.35} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+
+      {/* Security Guard Cabin next to South Pillar */}
+      <group position={[2.4, 0, span / 2 + 1.8]}>
+        <mesh position={[0, 1.35, 0]} castShadow receiveShadow>
+          <boxGeometry args={[2.8, 2.7, 2.4]} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.78} />
+        </mesh>
+        <mesh position={[0, 2.82, 0]} castShadow>
+          <boxGeometry args={[3.3, 0.26, 2.9]} />
+          <meshStandardMaterial color="#7a1820" roughness={0.65} />
         </mesh>
       </group>
     </group>
@@ -341,8 +486,9 @@ export function StreetFurniture() {
 
   return (
     <group name="campus-street-furniture">
-      {/* KL University West Main Entrance Archway */}
+      {/* KL University Main Gate (OPEN) & Boys Hostel Gate (CLOSED) */}
       <MainEntranceArchway />
+      <BoysHostelGate />
 
       {/* Streetlight Poles (InstancedMesh) */}
       <instancedMesh

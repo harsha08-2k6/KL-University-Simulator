@@ -9,10 +9,12 @@ import Roads from '../Scene/Roads.jsx';
 import Buildings from '../Scene/Buildings.jsx';
 import MainCanteen from '../Scene/Buildings/MainCanteen.jsx';
 import RBlock from '../Scene/Buildings/RBlock.jsx';
+import SateeshCanteen from '../Scene/Buildings/SateeshCanteen.jsx';
 import SportsFacilities from '../Scene/SportsFacilities.jsx';
 import Canteens from '../Scene/Canteens.jsx';
 import Landscaping from '../Scene/Landscaping.jsx';
 import StreetFurniture from '../Scene/StreetFurniture.jsx';
+import CampusLife from '../NPC/CampusLife.jsx';
 import PhysicsWorld from '../Physics/PhysicsWorld.jsx';
 import GroundCollider from '../Physics/GroundCollider.jsx';
 import CollisionObjects from '../Physics/CollisionObjects.jsx';
@@ -99,10 +101,12 @@ export default function GameScene() {
           <Buildings />
           <MainCanteen />
           <RBlock />
+          <SateeshCanteen />
           <SportsFacilities />
           <Canteens />
           <Landscaping />
           <StreetFurniture />
+          <CampusLife />
 
           {/* Invisible Optimized Physics Colliders */}
           <GroundCollider />

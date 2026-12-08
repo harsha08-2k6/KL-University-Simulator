@@ -18,6 +18,16 @@ export default function CollisionObjects() {
 
     for (const b of BUILDINGS) {
       if (b.id === 'kl-main-canteen') continue; // Dedicated rotated collider below
+      if (b.id === 'custom-building-1796645728565') {
+        // Sateesh Canteen: counter & rear structure collider (leaves front apron walkable)
+        list.push({
+          key: b.id,
+          pos: [b.position[0] + 4.5, 2.0, b.position[1]],
+          half: [5.2, 2.0, b.depth / 2 - 0.3],
+          rot: b.rotation || 0,
+        });
+        continue;
+      }
       const totalH = b.floors * b.floorHeight;
       const [bx, bz] = b.position;
       const rot = b.rotation || 0;
@@ -123,7 +133,7 @@ export default function CollisionObjects() {
         <CuboidCollider args={canteenHalf} />
       </RigidBody>
 
-      {/* KL University Main Entrance Archway Pillars & Guard Booth (central archway remains open!) */}
+      {/* KL University Main Entrance Archway Pillars & Guard Booth (central archway remains OPEN!) */}
       <RigidBody type="fixed" position={[-370, 5, -31.2]}>
         <CuboidCollider args={[1.6, 5, 1.6]} />
       </RigidBody>
@@ -132,6 +142,14 @@ export default function CollisionObjects() {
       </RigidBody>
       <RigidBody type="fixed" position={[-366.8, 1.6, -13.0]}>
         <CuboidCollider args={[1.7, 1.6, 1.4]} />
+      </RigidBody>
+
+      {/* Boys Hostel Gate at [-422, -172]: ALWAYS CLOSED solid barrier */}
+      <RigidBody type="fixed" position={[-422, 2.5, -172]}>
+        <CuboidCollider args={[1.1, 2.5, 6.5]} />
+      </RigidBody>
+      <RigidBody type="fixed" position={[-419.6, 1.4, -164.4]}>
+        <CuboidCollider args={[1.5, 1.4, 1.3]} />
       </RigidBody>
 
       {/* Cricket Ground West Spectator Stands */}

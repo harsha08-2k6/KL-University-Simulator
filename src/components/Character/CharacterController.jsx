@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { CapsuleCollider, RigidBody } from '@react-three/rapier';
 import { SPAWN_CONFIG } from '../../data/spawnConfig.js';
 import { MOVEMENT_CONFIG } from '../../data/characterConfig.js';
+import { LIVE_NPC_POSITIONS } from '../../data/campusNPCs.js';
 import { useGameStore } from '../../store/gameStore.js';
 import { useGameControls } from '../../hooks/useGameControls.js';
 import {
@@ -97,6 +98,22 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
     const currentLinvel = bodyRef.current.linvel();
     const pos = bodyRef.current.translation();
 
+    // Soft collision avoidance against nearby background students
+    let pushX = 0;
+    let pushZ = 0;
+    const avoidRadiusSq = 0.9 * 0.9;
+    LIVE_NPC_POSITIONS.forEach((npc) => {
+      const dx = pos.x - npc.x;
+      const dz = pos.z - npc.z;
+      const dSq = dx * dx + dz * dz;
+      if (dSq > 0.0001 && dSq < avoidRadiusSq) {
+        const d = Math.sqrt(dSq);
+        const strength = ((0.9 - d) / 0.9) * 8.0;
+        pushX += (dx / d) * strength;
+        pushZ += (dz / d) * strength;
+      }
+    });
+
     // Grounded check: near ground plane (y <= 0.35) with low vertical velocity
     const isGrounded = pos.y < 0.38 && Math.abs(currentLinvel.y) < 0.45;
     let nextVy = currentLinvel.y;
@@ -107,9 +124,9 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
 
     bodyRef.current.setLinvel(
       {
-        x: velocityRef.current.x,
+        x: velocityRef.current.x + pushX,
         y: nextVy,
-        z: velocityRef.current.z,
+        z: velocityRef.current.z + pushZ,
       },
       true
     );

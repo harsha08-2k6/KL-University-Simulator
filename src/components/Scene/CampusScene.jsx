@@ -7,10 +7,12 @@ import Roads from './Roads.jsx';
 import Buildings from './Buildings.jsx';
 import MainCanteen from './Buildings/MainCanteen.jsx';
 import RBlock from './Buildings/RBlock.jsx';
+import SateeshCanteen from './Buildings/SateeshCanteen.jsx';
 import SportsFacilities from './SportsFacilities.jsx';
 import Canteens from './Canteens.jsx';
 import Landscaping from './Landscaping.jsx';
 import StreetFurniture from './StreetFurniture.jsx';
+import CampusLife from '../NPC/CampusLife.jsx';
 import CameraController from '../Camera/CameraController.jsx';
 
 function SceneReady() {
@@ -82,10 +84,12 @@ export default function CampusScene() {
         <Buildings />
         <MainCanteen />
         <RBlock />
+        <SateeshCanteen />
         <SportsFacilities />
         <Canteens />
         <Landscaping />
         <StreetFurniture />
+        <CampusLife />
       </Suspense>
 
       <CameraController />

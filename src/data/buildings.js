@@ -94,14 +94,14 @@ export const BUILDINGS = [
     "shortName": "Kanchan Ganga",
     "category": "hostel",
     "position": [
-      -338,
-      -82
+      -278,
+      -94
     ],
     "width": 66,
     "depth": 58,
     "floors": 4,
     "floorHeight": 3.6,
-    "rotation": 0.06,
+    "rotation": 1.5708,
     "shape": "courtyard",
     "hasSolarPanels": true,
     "color": "#efe8de",
@@ -389,6 +389,7 @@ export const BUILDINGS = [
     "name": "Sateesh Canteen",
     "shortName": "Sateesh Canteen",
     "category": "facility",
+    "skipGenericRender": true,
     "position": [
       -215,
       -156.8
