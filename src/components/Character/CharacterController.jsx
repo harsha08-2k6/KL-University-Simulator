@@ -28,6 +28,8 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
     isGrounded: true,
   });
   const velocityRef = useRef({ x: 0, z: 0 });
+  const linvelTargetRef = useRef({ x: 0, y: 0, z: 0 });
+  const lastHudStateRef = useRef({ x: NaN, y: NaN, z: NaN, speed: -1, isRunning: false, isGrounded: true });
   const charRotYRef = useRef(SPAWN_CONFIG.rotationY);
   const hudTimerRef = useRef(0);
 
@@ -102,7 +104,7 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
     let pushX = 0;
     let pushZ = 0;
     const avoidRadiusSq = 0.9 * 0.9;
-    LIVE_NPC_POSITIONS.forEach((npc) => {
+    for (const npc of LIVE_NPC_POSITIONS.values()) {
       const dx = pos.x - npc.x;
       const dz = pos.z - npc.z;
       const dSq = dx * dx + dz * dz;
@@ -112,7 +114,7 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
         pushX += (dx / d) * strength;
         pushZ += (dz / d) * strength;
       }
-    });
+    }
 
     // Grounded check: near ground plane (y <= 0.35) with low vertical velocity
     const isGrounded = pos.y < 0.38 && Math.abs(currentLinvel.y) < 0.45;
@@ -122,14 +124,11 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
       nextVy = MOVEMENT_CONFIG.jumpSpeed;
     }
 
-    bodyRef.current.setLinvel(
-      {
-        x: velocityRef.current.x + pushX,
-        y: nextVy,
-        z: velocityRef.current.z + pushZ,
-      },
-      true
-    );
+    const linvelTarget = linvelTargetRef.current;
+    linvelTarget.x = velocityRef.current.x + pushX;
+    linvelTarget.y = nextVy;
+    linvelTarget.z = velocityRef.current.z + pushZ;
+    bodyRef.current.setLinvel(linvelTarget, true);
 
     // Update shared position ref for ThirdPersonCamera
     playerPosRef.current.set(pos.x, pos.y, pos.z);
@@ -156,18 +155,37 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
     animStateRef.current.isRunning = wantsRun && horizSpeed > MOVEMENT_CONFIG.walkSpeed + 1.2;
     animStateRef.current.isGrounded = isGrounded;
 
-    // Throttled HUD & Minimap state update (~12 Hz)
+    // Throttled HUD & Minimap state update (~10 Hz, skipped when idle/unchanged)
     hudTimerRef.current += dt;
-    if (hudTimerRef.current >= 0.08) {
+    if (hudTimerRef.current >= 0.1) {
       hudTimerRef.current = 0;
-      useGameStore.getState().updatePlayerState({
-        position: [pos.x, pos.y, pos.z],
-        rotationY: charRotYRef.current,
-        speed: horizSpeed,
-        isRunning: animStateRef.current.isRunning,
-        isGrounded,
-        currentLocation: detectCurrentLocation(pos.x, pos.z),
-      });
+      const last = lastHudStateRef.current;
+      const moved =
+        Math.abs(pos.x - last.x) > 0.01 ||
+        Math.abs(pos.y - last.y) > 0.01 ||
+        Math.abs(pos.z - last.z) > 0.01;
+      const stateChanged =
+        Math.abs(horizSpeed - last.speed) > 0.05 ||
+        animStateRef.current.isRunning !== last.isRunning ||
+        isGrounded !== last.isGrounded;
+
+      if (moved || stateChanged) {
+        last.x = pos.x;
+        last.y = pos.y;
+        last.z = pos.z;
+        last.speed = horizSpeed;
+        last.isRunning = animStateRef.current.isRunning;
+        last.isGrounded = isGrounded;
+
+        useGameStore.getState().updatePlayerState({
+          position: [pos.x, pos.y, pos.z],
+          rotationY: charRotYRef.current,
+          speed: horizSpeed,
+          isRunning: animStateRef.current.isRunning,
+          isGrounded,
+          currentLocation: detectCurrentLocation(pos.x, pos.z),
+        });
+      }
     }
   });
 

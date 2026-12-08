@@ -58,7 +58,7 @@ export default function GameScene() {
   return (
     <Canvas
       shadows
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       camera={{ position: [SPAWN_CONFIG.x - 7, 4.5, SPAWN_CONFIG.z], fov: 55, near: 0.2, far: 2800 }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
     >
@@ -83,7 +83,7 @@ export default function GameScene() {
         position={[320, 420, 240]}
         intensity={1.75}
         color="#fffbeb"
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-600}
         shadow-camera-right={600}
         shadow-camera-top={600}
