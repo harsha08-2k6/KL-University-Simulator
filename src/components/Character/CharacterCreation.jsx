@@ -85,7 +85,7 @@ export default function CharacterCreation() {
         <form className="char-form-pane" onSubmit={handleStart}>
           <div>
             <div className="char-kicker">KL UNIVERSITY • OPEN-WORLD SIMULATOR</div>
-            <h1 className="char-title">Create Your Student</h1>
+            <h2 className="char-title">Create Your Student</h2>
             <p className="char-subtitle">
               Customize your character before spawning at the KL University Main Gate.
             </p>

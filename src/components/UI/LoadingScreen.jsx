@@ -57,7 +57,7 @@ export default function LoadingScreen() {
             animation: 'kluSpin 0.9s linear infinite',
           }}
         />
-        <h1
+        <h2
           style={{
             fontSize: '20px',
             fontWeight: 600,
@@ -66,7 +66,7 @@ export default function LoadingScreen() {
           }}
         >
           {CAMPUS_INFO.name} — 3D Campus Simulator
-        </h1>
+        </h2>
         <p
           style={{
             fontSize: '13px',

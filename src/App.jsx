@@ -162,10 +162,23 @@ export default function App() {
     </div>
   ) : null;
 
+  const seoSummary = (
+    <section className="sr-only" aria-label="About KL University Campus Simulator">
+      <h1>KL University Campus Simulator — Explore KL University in 3D</h1>
+      <p>
+        Explore KL University through an interactive 3D campus simulator. Discover academic
+        blocks including R Block, navigate campus roads and landmarks from the Main Gate, visit
+        the Main Canteen, Sateesh Canteen, Fee Cabin, and sports facilities, complete campus
+        missions, and experience a virtual university environment.
+      </p>
+    </section>
+  );
+
   // Optional: Campus Overview / Building Stage
   if (appMode === 'builder') {
     return (
       <div className="app-container">
+        {seoSummary}
         <div className="canvas-wrapper">
           <CampusScene />
         </div>
@@ -184,6 +197,7 @@ export default function App() {
   if (phase === 'character-creation') {
     return (
       <div className="app-container">
+        {seoSummary}
         <CharacterCreation />
         <UpdatesComingSoonBadge />
         {daySelectionOpen && <DaySelectionScreen />}
@@ -194,6 +208,7 @@ export default function App() {
 
   return (
     <div className="app-container">
+      {seoSummary}
       <div className="canvas-wrapper">
         <GameScene />
       </div>
