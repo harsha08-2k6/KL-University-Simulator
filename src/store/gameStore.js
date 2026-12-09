@@ -200,6 +200,7 @@ export const useGameStore = create((set, get) => ({
         isBackpackOpen: false,
         backpackOpen: false,
         isDialogueOpen: false,
+        daySelectionOpen: false,
       };
     }),
 
