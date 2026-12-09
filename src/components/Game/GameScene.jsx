@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
@@ -47,11 +47,21 @@ function GameSceneReady() {
   return null;
 }
 
+function detectIsMobile() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    window.matchMedia?.('(pointer: coarse)')?.matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0
+  );
+}
+
 /**
  * Playable third-person KL University campus scene.
  * Preserves all existing campus models and adds Rapier physics + player controller.
  */
 export default function GameScene() {
+  const isMobile = useMemo(() => detectIsMobile(), []);
   const playerPosRef = useRef(
     new THREE.Vector3(SPAWN_CONFIG.x, SPAWN_CONFIG.y, SPAWN_CONFIG.z)
   );
@@ -60,12 +70,21 @@ export default function GameScene() {
   return (
     <Canvas
       shadows
-      dpr={[1, 1.5]}
-      camera={{ position: [SPAWN_CONFIG.x - 7, 4.5, SPAWN_CONFIG.z], fov: 55, near: 0.2, far: 2800 }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      dpr={isMobile ? [1, 1.2] : [1, 1.5]}
+      camera={{
+        position: [SPAWN_CONFIG.x - 7, 4.5, SPAWN_CONFIG.z],
+        fov: 55,
+        near: 0.2,
+        far: isMobile ? 1800 : 2800,
+      }}
+      gl={{
+        antialias: !isMobile,
+        powerPreference: 'high-performance',
+        stencil: false,
+      }}
     >
       <color attach="background" args={['#cfe4f7']} />
-      <fog attach="fog" args={['#dbeafe', 650, 2200]} />
+      <fog attach="fog" args={['#dbeafe', isMobile ? 450 : 650, isMobile ? 1600 : 2200]} />
 
       <Sky
         distance={450000}
@@ -86,10 +105,10 @@ export default function GameScene() {
         intensity={1.75}
         color="#fffbeb"
         shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-600}
-        shadow-camera-right={600}
-        shadow-camera-top={600}
-        shadow-camera-bottom={-600}
+        shadow-camera-left={isMobile ? -450 : -600}
+        shadow-camera-right={isMobile ? 450 : 600}
+        shadow-camera-top={isMobile ? 450 : 600}
+        shadow-camera-bottom={isMobile ? -450 : -600}
         shadow-camera-near={50}
         shadow-camera-far={1600}
         shadow-bias={-0.0004}

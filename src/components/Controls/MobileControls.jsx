@@ -3,12 +3,27 @@ import { useGameStore } from '../../store/gameStore.js';
 
 /**
  * Responsive mobile touch controls (virtual D-pad, Run, Jump) hidden on desktop.
- * Keeps desktop keyboard controls completely unobstructed while preparing mobile play.
+ * Uses touch-action: none and onTouchCancel guards for smooth mobile landscape play.
  */
 export default function MobileControls() {
   const setMobileInput = useGameStore((s) => s.setMobileInput);
 
   const setMove = (mx, my) => setMobileInput({ moveX: mx, moveY: my });
+
+  const bindTouch = (onStart, onEnd) => ({
+    onTouchStart: (e) => {
+      e.stopPropagation();
+      onStart();
+    },
+    onTouchEnd: (e) => {
+      e.stopPropagation();
+      onEnd();
+    },
+    onTouchCancel: (e) => {
+      e.stopPropagation();
+      onEnd();
+    },
+  });
 
   return (
     <div className="mobile-controls-layer">
@@ -17,32 +32,32 @@ export default function MobileControls() {
         <button
           type="button"
           className="mobile-btn up"
-          onTouchStart={() => setMove(0, 1)}
-          onTouchEnd={() => setMove(0, 0)}
+          aria-label="Move Forward"
+          {...bindTouch(() => setMove(0, 1), () => setMove(0, 0))}
         >
           ▲
         </button>
         <button
           type="button"
           className="mobile-btn left"
-          onTouchStart={() => setMove(-1, 0)}
-          onTouchEnd={() => setMove(0, 0)}
+          aria-label="Move Left"
+          {...bindTouch(() => setMove(-1, 0), () => setMove(0, 0))}
         >
           ◀
         </button>
         <button
           type="button"
           className="mobile-btn right"
-          onTouchStart={() => setMove(1, 0)}
-          onTouchEnd={() => setMove(0, 0)}
+          aria-label="Move Right"
+          {...bindTouch(() => setMove(1, 0), () => setMove(0, 0))}
         >
           ▶
         </button>
         <button
           type="button"
           className="mobile-btn down"
-          onTouchStart={() => setMove(0, -1)}
-          onTouchEnd={() => setMove(0, 0)}
+          aria-label="Move Backward"
+          {...bindTouch(() => setMove(0, -1), () => setMove(0, 0))}
         >
           ▼
         </button>
@@ -53,16 +68,22 @@ export default function MobileControls() {
         <button
           type="button"
           className="mobile-action-btn"
-          onTouchStart={() => setMobileInput({ run: true })}
-          onTouchEnd={() => setMobileInput({ run: false })}
+          aria-label="Run"
+          {...bindTouch(
+            () => setMobileInput({ run: true }),
+            () => setMobileInput({ run: false })
+          )}
         >
           RUN
         </button>
         <button
           type="button"
           className="mobile-action-btn jump"
-          onTouchStart={() => setMobileInput({ jump: true })}
-          onTouchEnd={() => setMobileInput({ jump: false })}
+          aria-label="Jump"
+          {...bindTouch(
+            () => setMobileInput({ jump: true }),
+            () => setMobileInput({ jump: false })
+          )}
         >
           JUMP
         </button>

@@ -72,7 +72,36 @@ function RoadPedestrian({ walker }) {
   );
 }
 
+function detectIsMobile() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    window.matchMedia?.('(pointer: coarse)')?.matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0
+  );
+}
+
 export default function CampusLife() {
+  const isMobile = useMemo(() => detectIsMobile(), []);
+  const walkers = useMemo(
+    () => (isMobile ? CAMPUS_WALKERS.filter((_, i) => i % 2 === 0) : CAMPUS_WALKERS),
+    [isMobile]
+  );
+  const chattingGroups = useMemo(
+    () =>
+      isMobile
+        ? CAMPUS_CHATTING_GROUPS.filter((_, i) => i % 2 === 0)
+        : CAMPUS_CHATTING_GROUPS,
+    [isMobile]
+  );
+  const sittingStudents = useMemo(
+    () =>
+      isMobile
+        ? CAMPUS_SITTING_STUDENTS.filter((_, i) => i % 2 === 0)
+        : CAMPUS_SITTING_STUDENTS,
+    [isMobile]
+  );
+
   return (
     <group name="campus-life-npcs">
       {/* Interactive 10-Day Story NPCs & Props */}
@@ -85,12 +114,12 @@ export default function CampusLife() {
       <CanteenActivities />
 
       {/* Students & Friend Pairs Walking on Campus Roads & Side Paths */}
-      {CAMPUS_WALKERS.map((w) => (
+      {walkers.map((w) => (
         <RoadPedestrian key={w.id} walker={w} />
       ))}
 
       {/* Standing & Chatting Student Groups */}
-      {CAMPUS_CHATTING_GROUPS.map((g) => (
+      {chattingGroups.map((g) => (
         <StudentNPC
           key={g.id}
           id={g.id}
@@ -107,7 +136,7 @@ export default function CampusLife() {
       ))}
 
       {/* Sitting Students */}
-      {CAMPUS_SITTING_STUDENTS.map((s) => (
+      {sittingStudents.map((s) => (
         <StudentNPC
           key={s.id}
           id={s.id}

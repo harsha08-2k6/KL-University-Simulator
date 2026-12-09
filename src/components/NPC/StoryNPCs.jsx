@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import StudentNPC from './StudentNPC.jsx';
@@ -293,8 +293,14 @@ function MainCanteenTableProp() {
 export default function StoryNPCs() {
   const currentTask = useMissionStore((s) => s.getCurrentTask());
   const activeNpcId = currentTask?.npcId || null;
+  const accumRef = useRef(0);
+  const lastNearbyIdRef = useRef(null);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
+    accumRef.current += Math.min(delta, 0.1);
+    if (accumRef.current < 0.12) return;
+    accumRef.current = 0;
+
     const gameState = useGameStore.getState();
     if (gameState.phase !== 'playing') return;
 
@@ -319,18 +325,22 @@ export default function StoryNPCs() {
       }
     }
 
-    const missionStore = useMissionStore.getState();
-    if (closest) {
-      missionStore.setNearbyInteractable({
-        npcId: closest.npcId,
-        npcName: closest.npcName,
-        name: closest.npcName,
-        label: closest.label,
-        prompt: closest.prompt || null,
-        position: closest.position,
-      });
-    } else if (missionStore.nearbyInteractable !== null) {
-      missionStore.setNearbyInteractable(null);
+    const nextId = closest ? closest.npcId : null;
+    if (lastNearbyIdRef.current !== nextId) {
+      lastNearbyIdRef.current = nextId;
+      const missionStore = useMissionStore.getState();
+      if (closest) {
+        missionStore.setNearbyInteractable({
+          npcId: closest.npcId,
+          npcName: closest.npcName,
+          name: closest.npcName,
+          label: closest.label,
+          prompt: closest.prompt || null,
+          position: closest.position,
+        });
+      } else {
+        missionStore.setNearbyInteractable(null);
+      }
     }
   });
 

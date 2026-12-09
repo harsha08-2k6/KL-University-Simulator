@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { useCampusStore } from '../../store/useCampusStore.js';
@@ -40,13 +40,28 @@ function SceneReady() {
   return null;
 }
 
+function detectIsMobile() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    window.matchMedia?.('(pointer: coarse)')?.matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0
+  );
+}
+
 export default function CampusScene() {
+  const isMobile = useMemo(() => detectIsMobile(), []);
+
   return (
     <Canvas
       shadows
-      dpr={[1, 2]}
+      dpr={isMobile ? [1, 1.2] : [1, 1.5]}
       camera={{ position: [0, 380, 420], fov: 45, near: 1, far: 3000 }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: !isMobile,
+        powerPreference: 'high-performance',
+        stencil: false,
+      }}
     >
       <color attach="background" args={['#cfe4f7']} />
       <fog attach="fog" args={['#dbeafe', 750, 2300]} />
@@ -69,11 +84,11 @@ export default function CampusScene() {
         position={[320, 420, 240]}
         intensity={1.75}
         color="#fffbeb"
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-600}
-        shadow-camera-right={600}
-        shadow-camera-top={600}
-        shadow-camera-bottom={-600}
+        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
+        shadow-camera-left={isMobile ? -450 : -600}
+        shadow-camera-right={isMobile ? 450 : 600}
+        shadow-camera-top={isMobile ? 450 : 600}
+        shadow-camera-bottom={isMobile ? -450 : -600}
         shadow-camera-near={50}
         shadow-camera-far={1600}
         shadow-bias={-0.0004}
