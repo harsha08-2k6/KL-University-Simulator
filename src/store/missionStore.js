@@ -351,20 +351,7 @@ export const useMissionStore = create(
         const accessory = game.character?.accessory || 'none';
 
         const isFreeDay = state.playModeType === 'free-day';
-        const hasDoc = (docId) => {
-          if (!isFreeDay) return inv.hasItem(docId);
-          if (typeof inv.hasEffectiveItem === 'function') {
-            if (inv.hasEffectiveItem(docId, 'free-day', state.freeDayNumber)) return true;
-          }
-          if (docId === 'admission_form') return true;
-          if (docId === 'fee_receipt') {
-            return state.freeDayNumber >= 2 || Boolean(state.freeCompletedTasks?.d1_t2);
-          }
-          if (docId === 'university_id') {
-            return state.freeDayNumber >= 3 || Boolean(state.freeCompletedTasks?.d2_t2);
-          }
-          return Boolean(state.freeCompletedTasks?.[docId]);
-        };
+        const hasDoc = (docId) => inv.hasItem(docId);
 
         let showViewReceipt = false;
 
@@ -463,20 +450,10 @@ export const useMissionStore = create(
               const currState = get();
               const currInv = useInventoryStore.getState();
               const currGame = useGameStore.getState();
-              const currFreeDay = currState.playModeType === 'free-day';
-              let hasValidId = false;
-
-              if (currFreeDay) {
-                hasValidId =
-                  currState.freeDayNumber >= 3 ||
-                  Boolean(currState.freeCompletedTasks?.d2_t2) ||
-                  Boolean(currInv.hasEffectiveItem?.('university_id', 'free-day', currState.freeDayNumber));
-              } else {
-                const idItem = currInv.getItem?.('university_id');
-                const expectedName = (currGame.character?.name || 'Student').trim().toLowerCase();
-                const cardName = (idItem?.studentName || expectedName).trim().toLowerCase();
-                hasValidId = Boolean(idItem && cardName === expectedName);
-              }
+              const idItem = currInv.getItem?.('university_id');
+              const expectedName = (currGame.character?.name || 'Student').trim().toLowerCase();
+              const cardName = (idItem?.studentName || expectedName).trim().toLowerCase();
+              const hasValidId = Boolean(idItem && cardName === expectedName);
 
               if (!hasValidId) {
                 set((s) => ({
@@ -823,6 +800,16 @@ export const useMissionStore = create(
         freeSeniorConvoStep: state.freeSeniorConvoStep,
         freeIsCompleted: state.freeIsCompleted,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        if (
+          state.playModeType === 'free-day' &&
+          !isFreeDaySelectionUnlocked(state.completedDays)
+        ) {
+          state.playModeType = 'story';
+          state.freeDayNumber = 1;
+        }
+      },
     }
   )
 );

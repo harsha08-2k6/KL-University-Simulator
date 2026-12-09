@@ -192,6 +192,42 @@ export function saveAllProgress() {
   }
 }
 
+function sanitizeLoadedSave(save) {
+  if (!save || typeof save !== 'object') return save;
+
+  const completedDays = Array.isArray(save.progression?.completedDays)
+    ? save.progression.completedDays
+    : computeCompletedDays(save.progression);
+  const hasUnlockedFreeDay =
+    completedDays.includes(1) && completedDays.includes(2);
+
+  if (save.freeDay?.playModeType === 'free-day' && !hasUnlockedFreeDay) {
+    save.freeDay = {
+      ...save.freeDay,
+      playModeType: 'story',
+      freeDayNumber: 1,
+    };
+  }
+
+  const items = Array.isArray(save.inventory?.items) ? save.inventory.items : [];
+  const hasUniversityId = Boolean(
+    save.documents?.universityId ||
+      items.some((item) => item && item.id === 'university_id')
+  );
+
+  if (!hasUniversityId) {
+    if (save.inventory && typeof save.inventory === 'object') {
+      save.inventory.idCardEquipped = false;
+    }
+    if (save.gateAccess && typeof save.gateAccess === 'object') {
+      save.gateAccess.hasIdCard = false;
+      save.gateAccess.idCardVerified = false;
+    }
+  }
+
+  return save;
+}
+
 /**
  * Loads unified simulator save (`klu_simulator_save_v1`) with safe migration
  * from legacy keys (`klu_campus_save_v1`, `klu_missions_v1`, `klu_inventory_v1`).
@@ -199,7 +235,9 @@ export function saveAllProgress() {
 export function loadAllProgress() {
   const existing = safeParseJSON(safeGetItem(UNIFIED_SAVE_KEY));
   if (existing && existing.schemaVersion === SCHEMA_VERSION && existing.player) {
-    return existing;
+    const sanitized = sanitizeLoadedSave(existing);
+    safeSetItem(UNIFIED_SAVE_KEY, JSON.stringify(sanitized));
+    return sanitized;
   }
 
   // Attempt migration from legacy keys if any exist
@@ -212,7 +250,7 @@ export function loadAllProgress() {
   }
 
   try {
-    const migrated = buildSavePayloadFromStores();
+    const migrated = sanitizeLoadedSave(buildSavePayloadFromStores());
     safeSetItem(UNIFIED_SAVE_KEY, JSON.stringify(migrated));
     return migrated;
   } catch {

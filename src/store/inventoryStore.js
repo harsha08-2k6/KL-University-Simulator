@@ -158,56 +158,9 @@ export const useInventoryStore = create(
 
       getItem: (id) => get().items.find((item) => item.id === id),
 
-      getEffectiveItems: (playModeType, freeDayNumber = 1, playerProfile = {}) => {
-        const baseItems = get().items;
-        if (playModeType !== 'free-day') {
-          return baseItems;
-        }
+      getEffectiveItems: () => get().items,
 
-        const day = Number(freeDayNumber) || 1;
-        const playerName = playerProfile?.name || 'Student';
-        const gender = playerProfile?.gender || 'male';
-        const outfit = playerProfile?.outfitId || playerProfile?.outfit || 'kl-casual';
-        const accessory = playerProfile?.accessory || 'none';
-
-        const effective = [...baseItems];
-        const hasId = (id) => effective.some((item) => item.id === id);
-
-        if (!hasId('admission_form')) {
-          effective.unshift({
-            ...createAdmissionForm(playerName),
-            status: day >= 2 ? 'SUBMITTED' : 'PENDING',
-            newlyCollected: false,
-            isPracticeCopy: true,
-          });
-        }
-
-        if (day >= 2 && !hasId('fee_receipt')) {
-          const formattedFee = formatCurrency(ADMISSION_FEE_AMOUNT);
-          effective.unshift({
-            ...createFeeReceipt(playerName),
-            amount: formattedFee,
-            subtitle: `Semester 1 • ${formattedFee} PAID`,
-            newlyCollected: false,
-            isPracticeCopy: true,
-          });
-        }
-
-        if (day >= 3 && !hasId('university_id')) {
-          effective.unshift({
-            ...createUniversityIdCard({ playerName, gender, outfit, accessory }),
-            newlyCollected: false,
-            isPracticeCopy: true,
-          });
-        }
-
-        return effective;
-      },
-
-      hasEffectiveItem: (id, playModeType, freeDayNumber = 1) =>
-        get()
-          .getEffectiveItems(playModeType, freeDayNumber)
-          .some((item) => item.id === id),
+      hasEffectiveItem: (id) => get().hasItem(id),
 
       clearNewlyCollected: (id) => {
         set((state) => ({
@@ -229,6 +182,14 @@ export const useInventoryStore = create(
         idCardEquipped: state.idCardEquipped,
         contacts: state.contacts,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const hasCard = Array.isArray(state.items)
+          && state.items.some((item) => item.id === 'university_id');
+        if (!hasCard && state.idCardEquipped) {
+          state.idCardEquipped = false;
+        }
+      },
     }
   )
 );

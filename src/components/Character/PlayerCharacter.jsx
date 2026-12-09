@@ -17,6 +17,10 @@ export default function PlayerCharacter({
   previewIdle = false,
 }) {
   const idCardEquipped = useInventoryStore((s) => s.idCardEquipped);
+  const hasUniversityId = useInventoryStore(
+    (s) => Array.isArray(s.items) && s.items.some((item) => item.id === 'university_id')
+  );
+  const showIdCard = Boolean(idCardEquipped && hasUniversityId);
   const rootRef = useRef();
   const torsoRef = useRef();
   const leftHipRef = useRef();
@@ -172,7 +176,7 @@ export default function PlayerCharacter({
         </mesh>
 
         {/* Visible 3D KL University Lanyard & ID Card Badge when equipped */}
-        {idCardEquipped && (
+        {showIdCard && (
           <group position={[0, 0, p.chestDepth * 0.5 + 0.008]}>
             {/* Left & Right Lanyard Straps from neck/collar to chest clip */}
             <mesh
