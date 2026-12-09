@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { Calendar, CheckCircle2, Play, ArrowLeft, Sparkles } from 'lucide-react';
+import { Calendar, CheckCircle2, Play, ArrowLeft, Sparkles, Lock } from 'lucide-react';
 import { MISSION_DAYS } from '../../data/missions.js';
-import { useMissionStore } from '../../store/missionStore.js';
+import { useMissionStore, isFreeDaySelectionUnlocked } from '../../store/missionStore.js';
 import { useGameStore } from '../../store/gameStore.js';
 
 export default function DaySelectionScreen() {
@@ -12,11 +12,14 @@ export default function DaySelectionScreen() {
   const resumeGame = useGameStore((s) => s.resumeGame);
 
   const currentDay = useMissionStore((s) => s.currentDay);
+  const completedDays = useMissionStore((s) => s.completedDays);
   const isCompleted = useMissionStore((s) => s.isCompleted);
   const playModeType = useMissionStore((s) => s.playModeType);
   const freeDayNumber = useMissionStore((s) => s.freeDayNumber);
   const startFreeDay = useMissionStore((s) => s.startFreeDay);
   const returnToStoryMode = useMissionStore((s) => s.returnToStoryMode);
+
+  const unlockedAll = isFreeDaySelectionUnlocked(completedDays);
 
   useEffect(() => {
     if (!daySelectionOpen) return;
@@ -140,6 +143,30 @@ export default function DaySelectionScreen() {
           </div>
         </div>
 
+        {/* Lock Banner when Day 1 & Day 2 are not yet completed */}
+        {!unlockedAll && (
+          <div
+            style={{
+              marginBottom: 14,
+              padding: '10px 14px',
+              borderRadius: 8,
+              background: 'rgba(245, 158, 11, 0.14)',
+              border: '1px solid rgba(245, 158, 11, 0.4)',
+              color: '#fde68a',
+              fontSize: 12.5,
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <Lock size={15} color="#fbbf24" />
+            <span>
+              Complete Day 1 &amp; Day 2 first to collect your University ID Card and unlock Day Selection for Days 3–10.
+            </span>
+          </div>
+        )}
+
         {/* 10-Day Grid */}
         <div
           className="day-select-grid"
@@ -159,18 +186,21 @@ export default function DaySelectionScreen() {
                 : 'Available';
             const isSelectedPractice =
               playModeType === 'free-day' && freeDayNumber === dayObj.day;
+            const isLocked = dayObj.day > 2 && !unlockedAll;
 
             return (
               <button
                 key={dayObj.day}
                 type="button"
+                disabled={isLocked}
                 className={`day-select-card ${isSelectedPractice ? 'active' : ''}`}
-                onClick={() => handleSelectDay(dayObj.day)}
+                onClick={() => !isLocked && handleSelectDay(dayObj.day)}
                 style={{
                   textAlign: 'left',
                   padding: 14,
                   borderRadius: 10,
-                  cursor: 'pointer',
+                  cursor: isLocked ? 'not-allowed' : 'pointer',
+                  opacity: isLocked ? 0.52 : 1,
                   background: isSelectedPractice
                     ? 'rgba(56, 189, 248, 0.16)'
                     : 'rgba(30, 41, 59, 0.65)',
@@ -200,7 +230,7 @@ export default function DaySelectionScreen() {
                         fontSize: 11,
                         fontWeight: 800,
                         letterSpacing: '0.06em',
-                        color: '#38bdf8',
+                        color: isLocked ? '#94a3b8' : '#38bdf8',
                         textTransform: 'uppercase',
                       }}
                     >
@@ -208,7 +238,7 @@ export default function DaySelectionScreen() {
                     </span>
 
                     <span
-                      className={storyStatus === 'Completed' ? 'day-badge-completed' : ''}
+                      className={storyStatus === 'Completed' && !isLocked ? 'day-badge-completed' : ''}
                       style={{
                         fontSize: 10.5,
                         fontWeight: 700,
@@ -217,23 +247,34 @@ export default function DaySelectionScreen() {
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 4,
-                        background:
-                          storyStatus === 'Completed'
+                        background: isLocked
+                          ? 'rgba(100, 116, 139, 0.22)'
+                          : storyStatus === 'Completed'
                             ? 'rgba(52, 211, 153, 0.16)'
                             : storyStatus === 'In Progress'
                               ? 'rgba(56, 189, 248, 0.16)'
                               : 'rgba(148, 163, 184, 0.15)',
-                        color:
-                          storyStatus === 'Completed'
+                        color: isLocked
+                          ? '#94a3b8'
+                          : storyStatus === 'Completed'
                             ? '#34d399'
                             : storyStatus === 'In Progress'
                               ? '#38bdf8'
                               : '#cbd5e1',
                       }}
                     >
-                      {storyStatus === 'Completed' && <CheckCircle2 size={11} />}
-                      {storyStatus === 'In Progress' && <Sparkles size={11} />}
-                      <span>{storyStatus}</span>
+                      {isLocked ? (
+                        <>
+                          <Lock size={11} />
+                          <span>Locked (Complete Day 1 &amp; 2)</span>
+                        </>
+                      ) : (
+                        <>
+                          {storyStatus === 'Completed' && <CheckCircle2 size={11} />}
+                          {storyStatus === 'In Progress' && <Sparkles size={11} />}
+                          <span>{storyStatus}</span>
+                        </>
+                      )}
                     </span>
                   </div>
 
@@ -256,7 +297,7 @@ export default function DaySelectionScreen() {
                   style={{
                     fontSize: 11,
                     fontWeight: 700,
-                    color: '#7dd3fc',
+                    color: isLocked ? '#64748b' : '#7dd3fc',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -265,7 +306,13 @@ export default function DaySelectionScreen() {
                   }}
                 >
                   <span>5 Tasks</span>
-                  <span>{isSelectedPractice ? 'Currently Playing →' : 'Play Day →'}</span>
+                  <span>
+                    {isLocked
+                      ? 'Requires ID Card'
+                      : isSelectedPractice
+                        ? 'Currently Playing →'
+                        : 'Play Day →'}
+                  </span>
                 </div>
               </button>
             );

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { CheckSquare, Square, Navigation, ChevronDown, ChevronUp, Award, Compass, Calendar, Play } from 'lucide-react';
+import { CheckSquare, Square, Navigation, ChevronDown, ChevronUp, Award, Compass, Calendar, Play, Lock } from 'lucide-react';
 import { MISSIONS_TITLE, MISSION_DAYS } from '../../data/missions.js';
-import { useMissionStore } from '../../store/missionStore.js';
+import { useMissionStore, isFreeDaySelectionUnlocked } from '../../store/missionStore.js';
 import { useGameStore } from '../../store/gameStore.js';
 
 export default function MissionHUD() {
@@ -10,7 +10,10 @@ export default function MissionHUD() {
   const currentDay = useMissionStore((s) => s.currentDay);
   const currentTaskIndex = useMissionStore((s) => s.currentTaskIndex);
   const completedTasks = useMissionStore((s) => s.completedTasks);
+  const completedDays = useMissionStore((s) => s.completedDays);
   const isCompleted = useMissionStore((s) => s.isCompleted);
+
+  const daySelectionUnlocked = isFreeDaySelectionUnlocked(completedDays);
   const playModeType = useMissionStore((s) => s.playModeType);
   const freeDayNumber = useMissionStore((s) => s.freeDayNumber);
   const freeTaskIndex = useMissionStore((s) => s.freeTaskIndex);
@@ -154,11 +157,19 @@ export default function MissionHUD() {
           <button
             type="button"
             className="hud-button"
-            style={{ padding: '3px 8px', fontSize: 10.5, fontWeight: 700 }}
-            onClick={openDaySelection}
+            disabled={!daySelectionUnlocked}
+            title={daySelectionUnlocked ? 'Select any Day (Practice Mode)' : 'Unlocks after Day 2 (ID Card)'}
+            style={{
+              padding: '3px 8px',
+              fontSize: 10.5,
+              fontWeight: 700,
+              opacity: daySelectionUnlocked ? 1 : 0.6,
+              cursor: daySelectionUnlocked ? 'pointer' : 'not-allowed',
+            }}
+            onClick={() => daySelectionUnlocked && openDaySelection()}
           >
-            <Calendar size={11} />
-            <span>SELECT DAY</span>
+            {daySelectionUnlocked ? <Calendar size={11} /> : <Lock size={11} />}
+            <span>{daySelectionUnlocked ? 'SELECT DAY' : 'SELECT DAY (Unlocks after Day 2)'}</span>
           </button>
           {isFreeDayMode && (
             <button

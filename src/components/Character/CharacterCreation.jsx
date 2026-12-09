@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, RotateCw, RotateCcw, User, Sparkles, AlertTriangle, Calendar } from 'lucide-react';
+import { Play, RotateCw, RotateCcw, User, Sparkles, AlertTriangle, Calendar, Lock } from 'lucide-react';
 import { GENDERS, OUTFITS } from '../../data/characterConfig.js';
 import { useGameStore } from '../../store/gameStore.js';
 import { useMissionStore } from '../../store/missionStore.js';
@@ -21,6 +21,12 @@ export default function CharacterCreation() {
   const enterBuilderMode = useGameStore((s) => s.enterBuilderMode);
   const openDaySelection = useGameStore((s) => s.openDaySelection);
   const returnToStoryMode = useMissionStore((s) => s.returnToStoryMode);
+  const completedDays = useMissionStore((s) => s.completedDays);
+  const currentDay = useMissionStore((s) => s.currentDay);
+  const isCompleted = useMissionStore((s) => s.isCompleted);
+  const daySelectionUnlocked = Array.isArray(completedDays)
+    ? completedDays.includes(1) && completedDays.includes(2)
+    : Boolean(isCompleted || currentDay >= 3);
 
   const handleContinueStory = () => {
     const trimmed = nameInput.trim() || character.name || 'Student';
@@ -222,11 +228,22 @@ export default function CharacterCreation() {
               type="button"
               className="hud-button"
               onClick={openDaySelection}
-              style={{ padding: '14px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-              title="Practice any day in Free Day Selection Mode"
+              disabled={!daySelectionUnlocked}
+              style={{
+                padding: '14px 14px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                ...(daySelectionUnlocked ? {} : { opacity: 0.55, cursor: 'not-allowed' }),
+              }}
+              title={
+                daySelectionUnlocked
+                  ? 'Practice any day in Free Day Selection Mode'
+                  : 'Complete Day 1 & Day 2 to collect your University ID Card and unlock Day Selection'
+              }
             >
-              <Calendar size={15} />
-              <span>SELECT DAY</span>
+              {daySelectionUnlocked ? <Calendar size={15} /> : <Lock size={15} />}
+              <span>{daySelectionUnlocked ? 'SELECT DAY' : 'SELECT DAY (Unlocks after Day 2)'}</span>
             </button>
             {hasStartedGame && (
               <button

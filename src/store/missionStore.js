@@ -13,6 +13,14 @@ function createInitialCompletedMap() {
   return {};
 }
 
+export function isFreeDaySelectionUnlocked(completedDays) {
+  return (
+    Array.isArray(completedDays) &&
+    completedDays.includes(1) &&
+    completedDays.includes(2)
+  );
+}
+
 export const useMissionStore = create(
   persist(
     (set, get) => ({
@@ -20,6 +28,7 @@ export const useMissionStore = create(
       currentDay: 1,
       currentTaskIndex: 0,
       completedTasks: createInitialCompletedMap(), // { [taskId]: true }
+      completedDays: [], // [1, 2, ...]
       unlockedDays: 1,
       isCompleted: false,
       freeExplorationMode: false,
@@ -68,11 +77,17 @@ export const useMissionStore = create(
 
       startFreeDay: (dayNumber) => {
         const state = get();
+        const safeDay = Math.max(1, Math.min(MISSION_DAYS.length, Number(dayNumber) || 1));
+        if (safeDay > 2 && !isFreeDaySelectionUnlocked(state.completedDays)) {
+          get().showToast(
+            'Complete Day 1 & Day 2 first to collect your University ID Card and unlock Days 3–10.'
+          );
+          return;
+        }
         const gs = useGameStore.getState();
         if (state.playModeType === 'story') {
           gs.saveStoryPosition?.();
         }
-        const safeDay = Math.max(1, Math.min(MISSION_DAYS.length, Number(dayNumber) || 1));
         set({
           playModeType: 'free-day',
           freeDayNumber: safeDay,
@@ -721,8 +736,12 @@ export const useMissionStore = create(
           get().showToast(`Task Completed: ${currentTask.title}`);
         } else if (state.currentDay < MISSION_DAYS.length) {
           const nextDay = state.currentDay + 1;
+          const nextCompletedDays = state.completedDays.includes(state.currentDay)
+            ? state.completedDays
+            : [...state.completedDays, state.currentDay];
           set({
             completedTasks: nextCompleted,
+            completedDays: nextCompletedDays,
             currentDay: nextDay,
             currentTaskIndex: 0,
             unlockedDays: Math.max(state.unlockedDays, nextDay),
@@ -739,8 +758,12 @@ export const useMissionStore = create(
             get().showToast(`Day ${state.currentDay} Complete! Day ${nextDay} Unlocked!`);
           }
         } else {
+          const nextCompletedDays = state.completedDays.includes(state.currentDay)
+            ? state.completedDays
+            : [...state.completedDays, state.currentDay];
           set({
             completedTasks: nextCompleted,
+            completedDays: nextCompletedDays,
             isCompleted: true,
             freeExplorationMode: true,
             showCompletionModal: true,
@@ -763,6 +786,7 @@ export const useMissionStore = create(
           currentDay: 1,
           currentTaskIndex: 0,
           completedTasks: createInitialCompletedMap(),
+          completedDays: [],
           unlockedDays: 1,
           isCompleted: false,
           freeExplorationMode: false,
@@ -787,6 +811,7 @@ export const useMissionStore = create(
         currentDay: state.currentDay,
         currentTaskIndex: state.currentTaskIndex,
         completedTasks: state.completedTasks,
+        completedDays: state.completedDays,
         unlockedDays: state.unlockedDays,
         isCompleted: state.isCompleted,
         freeExplorationMode: state.freeExplorationMode,

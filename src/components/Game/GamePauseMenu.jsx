@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, RotateCcw, Users, Map, Sparkles, AlertTriangle, Calendar } from 'lucide-react';
+import { Play, RotateCcw, Users, Map, Sparkles, AlertTriangle, Calendar, Lock } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore.js';
 import { useMissionStore } from '../../store/missionStore.js';
 
@@ -13,6 +13,12 @@ export default function GamePauseMenu() {
   const openDaySelection = useGameStore((s) => s.openDaySelection);
   const playModeType = useMissionStore((s) => s.playModeType);
   const returnToStoryMode = useMissionStore((s) => s.returnToStoryMode);
+  const completedDays = useMissionStore((s) => s.completedDays);
+  const currentDay = useMissionStore((s) => s.currentDay);
+  const isCompleted = useMissionStore((s) => s.isCompleted);
+  const daySelectionUnlocked = Array.isArray(completedDays)
+    ? completedDays.includes(1) && completedDays.includes(2)
+    : Boolean(isCompleted || currentDay >= 3);
 
   const [confirmingNewGame, setConfirmingNewGame] = useState(false);
 
@@ -102,9 +108,16 @@ export default function GamePauseMenu() {
               type="button"
               className="pause-btn"
               onClick={handleSelectDay}
+              disabled={!daySelectionUnlocked}
+              style={daySelectionUnlocked ? undefined : { opacity: 0.55, cursor: 'not-allowed' }}
+              title={
+                daySelectionUnlocked
+                  ? 'Switch to another day in Practice Mode'
+                  : 'Complete Day 1 & Day 2 to collect your University ID Card and unlock Day Selection'
+              }
             >
-              <Calendar size={16} />
-              <span>SELECT DAY</span>
+              {daySelectionUnlocked ? <Calendar size={16} /> : <Lock size={16} />}
+              <span>{daySelectionUnlocked ? 'SELECT DAY' : 'SELECT DAY (Unlocks after Day 2)'}</span>
             </button>
 
             <button
