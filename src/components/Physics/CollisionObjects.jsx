@@ -38,21 +38,25 @@ export default function CollisionObjects() {
       const [bx, bz] = b.position;
       const rot = b.rotation || 0;
 
-      // FED Block: rotated 180° (Math.PI) around its center [-272, 124.2];
-      // build 3 U-shape wing colliders transformed by `rot`, with a 5m doorway opening at the entrance.
-      if (b.id === 'klu-fed-block') {
-        const wt = Math.max(10, Math.min(18, Math.min(b.width, b.depth) * 0.28)); // 14m
-        const sideDepth = Math.max(8, b.depth - wt); // 38m
+      // U-shape academic blocks (FED Block, E Block, Civil & Mechanical Block):
+      // 3 U-shape wing colliders transformed by `rot`, with a 5m doorway opening at the entrance wing.
+      if (
+        b.id === 'klu-fed-block' ||
+        b.id === 'central-east-solar-annex' ||
+        b.id === 'civil-mechanical-block'
+      ) {
+        const wt = Math.max(10, Math.min(18, Math.min(b.width, b.depth) * 0.28));
+        const sideDepth = Math.max(8, b.depth - wt);
         const cosR = Math.cos(rot);
         const sinR = Math.sin(rot);
         const doorGap = 5.0;
         const backSegW = (b.width - doorGap) / 2;
         const backZ = -(b.depth - wt) / 2;
         const localWings = [
-          { key: 'fed-back-l', lx: -(doorGap / 2 + backSegW / 2), lz: backZ, w: backSegW, d: wt },
-          { key: 'fed-back-r', lx: doorGap / 2 + backSegW / 2, lz: backZ, w: backSegW, d: wt },
-          { key: 'fed-left', lx: -(b.width - wt) / 2, lz: wt / 2, w: wt, d: sideDepth },
-          { key: 'fed-right', lx: (b.width - wt) / 2, lz: wt / 2, w: wt, d: sideDepth },
+          { key: `${b.id}-back-l`, lx: -(doorGap / 2 + backSegW / 2), lz: backZ, w: backSegW, d: wt },
+          { key: `${b.id}-back-r`, lx: doorGap / 2 + backSegW / 2, lz: backZ, w: backSegW, d: wt },
+          { key: `${b.id}-left`, lx: -(b.width - wt) / 2, lz: wt / 2, w: wt, d: sideDepth },
+          { key: `${b.id}-right`, lx: (b.width - wt) / 2, lz: wt / 2, w: wt, d: sideDepth },
         ];
         localWings.forEach((lw) => {
           const wx = bx + lw.lx * cosR + lw.lz * sinR;
@@ -194,23 +198,26 @@ export default function CollisionObjects() {
         continue;
       }
 
-      // Academic blocks with entrance doors: leave a 5m doorway notch in the front wall collider
+      // Rectangular academic blocks with entrance doors: 4 perimeter walls (2m thick)
+      // with a 5m doorway opening at the entrance so players can roam freely inside!
       const hasAcademicDoor = ACADEMIC_DOORS.some((d) => d.buildingId === b.id);
       if (hasAcademicDoor) {
         const faceSign = bz < 0 ? 1 : -1;
         const cosR = Math.cos(rot);
         const sinR = Math.sin(rot);
         const doorGap = 5.0;
-        const frontThick = Math.min(6, b.depth * 0.25);
-        const rearDepth = b.depth - frontThick;
+        const wallT = 2.0;
+        const sideDepth = Math.max(4, b.depth - wallT * 2);
         const frontSegW = (b.width - doorGap) / 2;
-        const frontZ = faceSign * (b.depth / 2 - frontThick / 2);
-        const rearZ = -faceSign * (frontThick / 2);
+        const frontZ = faceSign * (b.depth / 2 - wallT / 2);
+        const backZ = -faceSign * (b.depth / 2 - wallT / 2);
 
         const parts = [
-          { key: `${b.id}-rear`, lx: 0, lz: rearZ, w: b.width, d: rearDepth },
-          { key: `${b.id}-front-l`, lx: -(doorGap / 2 + frontSegW / 2), lz: frontZ, w: frontSegW, d: frontThick },
-          { key: `${b.id}-front-r`, lx: doorGap / 2 + frontSegW / 2, lz: frontZ, w: frontSegW, d: frontThick },
+          { key: `${b.id}-back`, lx: 0, lz: backZ, w: b.width, d: wallT },
+          { key: `${b.id}-front-l`, lx: -(doorGap / 2 + frontSegW / 2), lz: frontZ, w: frontSegW, d: wallT },
+          { key: `${b.id}-front-r`, lx: doorGap / 2 + frontSegW / 2, lz: frontZ, w: frontSegW, d: wallT },
+          { key: `${b.id}-side-l`, lx: -(b.width / 2 - wallT / 2), lz: 0, w: wallT, d: sideDepth },
+          { key: `${b.id}-side-r`, lx: b.width / 2 - wallT / 2, lz: 0, w: wallT, d: sideDepth },
         ];
         parts.forEach((p) => {
           const wx = bx + p.lx * cosR + p.lz * sinR;
@@ -250,15 +257,22 @@ export default function CollisionObjects() {
     () => BUILDINGS.find((b) => b.id === 'kl-main-canteen') || null,
     []
   );
-  const canteenPos = canteen
-    ? [canteen.position[0], (canteen.floors * canteen.floorHeight) / 2, canteen.position[1]]
-    : [MAIN_CANTEEN_CONFIG.position[0], 4.4, MAIN_CANTEEN_CONFIG.position[2]];
+  // KL Main Canteen: keep only the rear west service wall solid so the open dining plaza,
+  // seating, Senior Student [14, 22], and Canteen Staff [20, 29] are completely walkable!
   const canteenRotY = canteen
-    ? (canteen.rotation || 0) + Math.PI / 2
-    : (MAIN_CANTEEN_CONFIG.rotation[1] || 0) + Math.PI / 2;
+    ? canteen.rotation || 0
+    : MAIN_CANTEEN_CONFIG.rotation[1] || 0;
+  const canteenRearOffset = 7.2;
+  const canteenPos = canteen
+    ? [
+        canteen.position[0] - Math.sin(canteenRotY) * canteenRearOffset,
+        4.4,
+        canteen.position[1] - Math.cos(canteenRotY) * canteenRearOffset,
+      ]
+    : [MAIN_CANTEEN_CONFIG.position[0] - 7.0, 4.4, MAIN_CANTEEN_CONFIG.position[2]];
   const canteenHalf = canteen
-    ? [canteen.width / 2, (canteen.floors * canteen.floorHeight) / 2, canteen.depth / 2]
-    : [15, 4.4, 8.5];
+    ? [canteen.width / 2, 4.4, 1.2]
+    : [15, 4.4, 1.2];
 
   return (
     <group name="campus-physics-colliders">

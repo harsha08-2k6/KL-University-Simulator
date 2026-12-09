@@ -39,8 +39,8 @@ export const STORY_INTERACTABLES = [
     npcId: 'id_card_counter',
     npcName: 'ID Card Counter Staff',
     label: 'ID Card Collection Counter',
-    position: [-252, 0.12, 148],
-    meshPosition: [-252, 0.12, 148.9],
+    position: [-265, 0.12, 93.5],
+    meshPosition: [-265, 0.12, 94.4],
     rotationY: Math.PI,
     gender: 'female',
     topColor: '#0f766e',
@@ -182,7 +182,7 @@ export const STORY_INTERACTABLES = [
 
 function IdCardCounterProp() {
   return (
-    <group position={[-252, 0.12, 148]}>
+    <group position={[-265, 0.12, 93.5]}>
       {/* Counter Desk */}
       <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.8, 1.1, 0.9]} />
