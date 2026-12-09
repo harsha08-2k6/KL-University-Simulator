@@ -6,7 +6,12 @@ import PlayerCharacter from './PlayerCharacter.jsx';
 /**
  * Interactive 3D character preview stage for the Character Creation screen.
  */
-export default function CharacterPreview({ gender, outfitId, autoRotate = true }) {
+export default function CharacterPreview({
+  gender,
+  outfitId,
+  accessory = 'none',
+  autoRotate = true,
+}) {
   return (
     <Canvas
       shadows
@@ -37,7 +42,12 @@ export default function CharacterPreview({ gender, outfitId, autoRotate = true }
         </mesh>
       </group>
 
-      <PlayerCharacter gender={gender} outfitId={outfitId} previewIdle />
+      <PlayerCharacter
+        gender={gender}
+        outfitId={outfitId}
+        accessory={accessory}
+        previewIdle
+      />
 
       <OrbitControls
         enablePan={false}

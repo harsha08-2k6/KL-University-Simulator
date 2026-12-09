@@ -74,6 +74,18 @@ export default function PlayerCharacter({
       lanyard: new THREE.MeshStandardMaterial({ color: '#8b1e24', roughness: 0.6 }),
       idCard: new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.4 }),
       idClip: new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.3, metalness: 0.6 }),
+      glassesFrame: new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.35, metalness: 0.45 }),
+      glassesLens: new THREE.MeshStandardMaterial({
+        color: '#0f172a',
+        roughness: 0.1,
+        metalness: 0.6,
+        transparent: true,
+        opacity: 0.42,
+      }),
+      capCrown: new THREE.MeshStandardMaterial({ color: '#8b1e24', roughness: 0.72 }),
+      capVisor: new THREE.MeshStandardMaterial({ color: '#5c1015', roughness: 0.65 }),
+      watchStrap: new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.75 }),
+      watchDial: new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.25, metalness: 0.7 }),
     }),
     [outfit, genderCfg]
   );
@@ -256,6 +268,60 @@ export default function PlayerCharacter({
               </mesh>
             </group>
           )}
+
+          {/* Accessory: Glasses */}
+          {accessory === 'glasses' && (
+            <group position={[0, 0.02, p.headRadius + 0.004]}>
+              {/* Left & Right Frames */}
+              <mesh position={[-0.043, 0, 0]} material={materials.glassesFrame}>
+                <boxGeometry args={[0.056, 0.036, 0.008]} />
+              </mesh>
+              <mesh position={[0.043, 0, 0]} material={materials.glassesFrame}>
+                <boxGeometry args={[0.056, 0.036, 0.008]} />
+              </mesh>
+              {/* Lenses */}
+              <mesh position={[-0.043, 0, 0.003]} material={materials.glassesLens}>
+                <boxGeometry args={[0.046, 0.026, 0.004]} />
+              </mesh>
+              <mesh position={[0.043, 0, 0.003]} material={materials.glassesLens}>
+                <boxGeometry args={[0.046, 0.026, 0.004]} />
+              </mesh>
+              {/* Bridge */}
+              <mesh position={[0, 0.004, 0]} material={materials.glassesFrame}>
+                <boxGeometry args={[0.03, 0.008, 0.008]} />
+              </mesh>
+              {/* Temple Arms */}
+              <mesh position={[-0.072, 0.003, -0.065]} material={materials.glassesFrame}>
+                <boxGeometry args={[0.007, 0.008, 0.13]} />
+              </mesh>
+              <mesh position={[0.072, 0.003, -0.065]} material={materials.glassesFrame}>
+                <boxGeometry args={[0.007, 0.008, 0.13]} />
+              </mesh>
+            </group>
+          )}
+
+          {/* Accessory: Cap */}
+          {accessory === 'cap' && (
+            <group position={[0, 0.045, 0]}>
+              {/* Cap Dome */}
+              <mesh material={materials.capCrown} castShadow>
+                <sphereGeometry args={[p.headRadius * 1.1, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+              </mesh>
+              {/* Top Button */}
+              <mesh position={[0, p.headRadius * 1.1, 0]} material={materials.capVisor}>
+                <sphereGeometry args={[0.015, 8, 8]} />
+              </mesh>
+              {/* Front Visor */}
+              <mesh
+                position={[0, 0.012, p.headRadius * 0.92]}
+                rotation={[0.14, 0, 0]}
+                material={materials.capVisor}
+                castShadow
+              >
+                <boxGeometry args={[0.18, 0.02, 0.13]} />
+              </mesh>
+            </group>
+          )}
         </group>
 
         {/* Left Arm */}
@@ -270,6 +336,17 @@ export default function PlayerCharacter({
             <mesh position={[0, -lowerArmH - 0.02, 0]} material={materials.skin} castShadow>
               <sphereGeometry args={[0.044, 8, 8]} />
             </mesh>
+            {/* Accessory: Watch on left wrist */}
+            {accessory === 'watch' && (
+              <group position={[0, -lowerArmH + 0.055, 0]}>
+                <mesh material={materials.watchStrap}>
+                  <cylinderGeometry args={[0.045, 0.045, 0.032, 12]} />
+                </mesh>
+                <mesh position={[-0.038, 0, 0.01]} material={materials.watchDial}>
+                  <boxGeometry args={[0.016, 0.036, 0.028]} />
+                </mesh>
+              </group>
+            )}
           </group>
         </group>
 
@@ -285,6 +362,17 @@ export default function PlayerCharacter({
             <mesh position={[0, -lowerArmH - 0.02, 0]} material={materials.skin} castShadow>
               <sphereGeometry args={[0.044, 8, 8]} />
             </mesh>
+            {/* Accessory: Watch on left wrist */}
+            {accessory === 'watch' && (
+              <group position={[0, -lowerArmH + 0.055, 0]}>
+                <mesh material={materials.watchStrap}>
+                  <cylinderGeometry args={[0.045, 0.045, 0.032, 12]} />
+                </mesh>
+                <mesh position={[-0.038, 0, 0.01]} material={materials.watchDial}>
+                  <boxGeometry args={[0.016, 0.036, 0.028]} />
+                </mesh>
+              </group>
+            )}
           </group>
         </group>
       </group>
