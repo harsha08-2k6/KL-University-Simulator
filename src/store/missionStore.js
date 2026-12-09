@@ -16,6 +16,7 @@ function createInitialCompletedMap() {
 export const useMissionStore = create(
   persist(
     (set, get) => ({
+      // Story Progression Mode state
       currentDay: 1,
       currentTaskIndex: 0,
       completedTasks: createInitialCompletedMap(), // { [taskId]: true }
@@ -25,22 +26,84 @@ export const useMissionStore = create(
       showCompletionModal: false,
       seniorConvoStep: SENIOR_CONVO_START_ID,
 
+      // Free Day Selection (Practice) Mode state
+      playModeType: 'story', // 'story' | 'free-day'
+      freeDayNumber: 1,
+      freeTaskIndex: 0,
+      freeCompletedTasks: {},
+      freeSeniorConvoStep: SENIOR_CONVO_START_ID,
+      freeIsCompleted: false,
+
       // Transient interaction/dialogue UI state (not persisted)
       nearbyInteractable: null,
       activeDialogue: null, // { npcId, npcName, task, stepIndex, responseText, errorText, showViewReceipt, isFreeRoam }
       toastMessage: null,
 
       getCurrentDayData: () => {
-        const { currentDay } = get();
-        return MISSION_DAYS.find((d) => d.day === currentDay) || MISSION_DAYS[0];
+        const { playModeType, freeDayNumber, currentDay } = get();
+        const dayNum = playModeType === 'free-day' ? freeDayNumber : currentDay;
+        return MISSION_DAYS.find((d) => d.day === dayNum) || MISSION_DAYS[0];
       },
 
       getCurrentTask: () => {
-        const { currentDay, currentTaskIndex, isCompleted } = get();
+        const {
+          playModeType,
+          freeDayNumber,
+          freeTaskIndex,
+          freeIsCompleted,
+          currentDay,
+          currentTaskIndex,
+          isCompleted,
+        } = get();
+        if (playModeType === 'free-day') {
+          if (freeIsCompleted) return null;
+          const dayData = MISSION_DAYS.find((d) => d.day === freeDayNumber);
+          return dayData?.tasks[freeTaskIndex] || null;
+        }
         if (isCompleted) return null;
         const dayData = MISSION_DAYS.find((d) => d.day === currentDay);
         if (!dayData) return null;
         return dayData.tasks[currentTaskIndex] || null;
+      },
+
+      startFreeDay: (dayNumber) => {
+        const state = get();
+        const gs = useGameStore.getState();
+        if (state.playModeType === 'story') {
+          gs.saveStoryPosition?.();
+        }
+        const safeDay = Math.max(1, Math.min(MISSION_DAYS.length, Number(dayNumber) || 1));
+        set({
+          playModeType: 'free-day',
+          freeDayNumber: safeDay,
+          freeTaskIndex: 0,
+          freeCompletedTasks: {},
+          freeSeniorConvoStep: SENIOR_CONVO_START_ID,
+          freeIsCompleted: false,
+          activeDialogue: null,
+          showCompletionModal: false,
+        });
+        gs.setDialogueOpen?.(false);
+        gs.setMainGateOpen?.(false);
+        gs.teleportPlayer?.(
+          [SPAWN_CONFIG.x, SPAWN_CONFIG.y, SPAWN_CONFIG.z],
+          SPAWN_CONFIG.rotationY
+        );
+        get().showToast(`Practice Mode: Day ${safeDay} Started`);
+        saveAllProgress?.();
+      },
+
+      returnToStoryMode: () => {
+        const gs = useGameStore.getState();
+        set({
+          playModeType: 'story',
+          activeDialogue: null,
+          showCompletionModal: false,
+        });
+        gs.setDialogueOpen?.(false);
+        gs.restoreStoryPosition?.();
+        get().showToast('Returned to Story Progression Mode');
+        saveAllProgress?.();
       },
 
       setNearbyInteractable: (interactable) => {
@@ -124,8 +187,11 @@ export const useMissionStore = create(
           return;
         }
 
+        const isModeCompleted =
+          state.playModeType === 'free-day' ? state.freeIsCompleted : state.isCompleted;
+
         // Free exploration or post-completion casual greeting
-        if (state.isCompleted || !currentTask) {
+        if (isModeCompleted || !currentTask) {
           set({
             activeDialogue: {
               npcId: nearbyId,
@@ -143,8 +209,10 @@ export const useMissionStore = create(
         // Strict dependency enforcement: check if this NPC is the active task's target
         if (nearbyId === currentTask.npcId) {
           if (currentTask.id === 'd1_t5') {
-            const resumeStep = state.seniorConvoStep && SENIOR_CONVERSATION[state.seniorConvoStep]
-              ? state.seniorConvoStep
+            const activeStep =
+              state.playModeType === 'free-day' ? state.freeSeniorConvoStep : state.seniorConvoStep;
+            const resumeStep = activeStep && SENIOR_CONVERSATION[activeStep]
+              ? activeStep
               : SENIOR_CONVO_START_ID;
             set({
               activeDialogue: {
@@ -207,19 +275,27 @@ export const useMissionStore = create(
 
         const targetId = nextStepId || currentNode.next;
         if (targetId && SENIOR_CONVERSATION[targetId]) {
-          set({
-            seniorConvoStep: targetId,
-            activeDialogue: {
-              ...active,
-              convoStepId: targetId,
-            },
-          });
+          if (state.playModeType === 'free-day') {
+            set({
+              freeSeniorConvoStep: targetId,
+              activeDialogue: { ...active, convoStepId: targetId },
+            });
+          } else {
+            set({
+              seniorConvoStep: targetId,
+              activeDialogue: { ...active, convoStepId: targetId },
+            });
+          }
           saveAllProgress?.();
           return;
         }
 
         if (currentNode.isClosing) {
-          set({ seniorConvoStep: SENIOR_CONVO_START_ID });
+          if (state.playModeType === 'free-day') {
+            set({ freeSeniorConvoStep: SENIOR_CONVO_START_ID });
+          } else {
+            set({ seniorConvoStep: SENIOR_CONVO_START_ID });
+          }
           get().closeDialogue();
           get().completeCurrentTask();
           return;
@@ -259,11 +335,27 @@ export const useMissionStore = create(
         const outfit = game.character?.outfitId || 'kl-casual';
         const accessory = game.character?.accessory || 'none';
 
+        const isFreeDay = state.playModeType === 'free-day';
+        const hasDoc = (docId) => {
+          if (!isFreeDay) return inv.hasItem(docId);
+          if (typeof inv.hasEffectiveItem === 'function') {
+            if (inv.hasEffectiveItem(docId, 'free-day', state.freeDayNumber)) return true;
+          }
+          if (docId === 'admission_form') return true;
+          if (docId === 'fee_receipt') {
+            return state.freeDayNumber >= 2 || Boolean(state.freeCompletedTasks?.d1_t2);
+          }
+          if (docId === 'university_id') {
+            return state.freeDayNumber >= 3 || Boolean(state.freeCompletedTasks?.d2_t2);
+          }
+          return Boolean(state.freeCompletedTasks?.[docId]);
+        };
+
         let showViewReceipt = false;
 
         switch (option.action) {
           case 'verify_admission_form': {
-            if (!inv.hasItem('admission_form')) {
+            if (!isFreeDay && !inv.hasItem('admission_form')) {
               inv.initAdmissionForm?.(playerName);
             }
             game.setMainGateOpen?.(true);
@@ -271,6 +363,11 @@ export const useMissionStore = create(
           }
 
           case 'pay_fees': {
+            if (isFreeDay) {
+              // Practice Mode: simulate payment without mutating Story wallet or inventory
+              showViewReceipt = true;
+              break;
+            }
             if (inv.hasItem('fee_receipt')) {
               showViewReceipt = true;
               break;
@@ -304,7 +401,7 @@ export const useMissionStore = create(
           }
 
           case 'confirm_hod_outside': {
-            if (!inv.hasItem('fee_receipt')) {
+            if (!hasDoc('fee_receipt')) {
               set((s) => ({
                 activeDialogue: s.activeDialogue
                   ? { ...s.activeDialogue, errorText: 'You must pay your fees at the Fee Cabin first!' }
@@ -316,15 +413,17 @@ export const useMissionStore = create(
           }
 
           case 'submit_admission_form': {
-            if (!inv.hasItem('admission_form')) {
-              inv.initAdmissionForm?.(playerName);
+            if (!isFreeDay) {
+              if (!inv.hasItem('admission_form')) {
+                inv.initAdmissionForm?.(playerName);
+              }
+              inv.markAdmissionFormSubmitted?.();
             }
-            inv.markAdmissionFormSubmitted?.();
             break;
           }
 
           case 'verify_fee_receipt': {
-            if (!inv.hasItem('fee_receipt')) {
+            if (!hasDoc('fee_receipt')) {
               set((s) => ({
                 activeDialogue: s.activeDialogue
                   ? {
@@ -346,13 +445,25 @@ export const useMissionStore = create(
                 : null,
             }));
             setTimeout(() => {
+              const currState = get();
               const currInv = useInventoryStore.getState();
               const currGame = useGameStore.getState();
-              const idItem = currInv.getItem?.('university_id');
-              const expectedName = (currGame.character?.name || 'Student').trim().toLowerCase();
-              const cardName = (idItem?.studentName || expectedName).trim().toLowerCase();
+              const currFreeDay = currState.playModeType === 'free-day';
+              let hasValidId = false;
 
-              if (!idItem || cardName !== expectedName) {
+              if (currFreeDay) {
+                hasValidId =
+                  currState.freeDayNumber >= 3 ||
+                  Boolean(currState.freeCompletedTasks?.d2_t2) ||
+                  Boolean(currInv.hasEffectiveItem?.('university_id', 'free-day', currState.freeDayNumber));
+              } else {
+                const idItem = currInv.getItem?.('university_id');
+                const expectedName = (currGame.character?.name || 'Student').trim().toLowerCase();
+                const cardName = (idItem?.studentName || expectedName).trim().toLowerCase();
+                hasValidId = Boolean(idItem && cardName === expectedName);
+              }
+
+              if (!hasValidId) {
                 set((s) => ({
                   activeDialogue: s.activeDialogue
                     ? {
@@ -367,8 +478,8 @@ export const useMissionStore = create(
               }
 
               currGame.setMainGateOpen?.(true);
-              if (get().getCurrentTask()?.id === 'd10_t1') {
-                get().completeCurrentTask();
+              if (currState.getCurrentTask()?.id === 'd10_t1') {
+                currState.completeCurrentTask();
               }
               set((s) => ({
                 activeDialogue: s.activeDialogue
@@ -385,7 +496,7 @@ export const useMissionStore = create(
           }
 
           case 'collect_id_card': {
-            if (!inv.hasItem('university_id')) {
+            if (!isFreeDay && !inv.hasItem('university_id')) {
               inv.issueUniversityIdCard?.({ playerName, gender, outfit, accessory });
             }
             break;
@@ -399,15 +510,17 @@ export const useMissionStore = create(
           }
 
           case 'equip_id_card_now': {
-            if (!inv.hasItem('university_id')) {
-              inv.issueUniversityIdCard?.({ playerName, gender, outfit, accessory });
+            if (!isFreeDay) {
+              if (!inv.hasItem('university_id')) {
+                inv.issueUniversityIdCard?.({ playerName, gender, outfit, accessory });
+              }
+              inv.equipIdCard?.();
             }
-            inv.equipIdCard?.();
             break;
           }
 
           case 'verify_id_card': {
-            if (!inv.hasItem('university_id')) {
+            if (!hasDoc('university_id')) {
               set((s) => ({
                 activeDialogue: s.activeDialogue
                   ? { ...s.activeDialogue, errorText: 'You need your KL University ID Card in your Backpack!' }
@@ -419,98 +532,116 @@ export const useMissionStore = create(
           }
 
           case 'collect_timetable': {
-            inv.addCollectedItem?.({
-              id: 'cse_timetable',
-              name: 'CSE Semester 1 Timetable',
-              category: 'Documents',
-              description: 'Official B.Tech CSE Semester 1 class & lab schedule.',
-            });
+            if (!isFreeDay) {
+              inv.addCollectedItem?.({
+                id: 'cse_timetable',
+                name: 'CSE Semester 1 Timetable',
+                category: 'Documents',
+                description: 'Official B.Tech CSE Semester 1 class & lab schedule.',
+              });
+            }
             break;
           }
 
           case 'collect_lab_manual': {
-            inv.addCollectedItem?.({
-              id: 'cse_lab_manual',
-              name: 'CSE Programming Lab Manual',
-              category: 'Documents',
-              description: 'C & Data Structures lab exercises from Senior Student.',
-            });
+            if (!isFreeDay) {
+              inv.addCollectedItem?.({
+                id: 'cse_lab_manual',
+                name: 'CSE Programming Lab Manual',
+                category: 'Documents',
+                description: 'C & Data Structures lab exercises from Senior Student.',
+              });
+            }
             break;
           }
 
           case 'collect_library_pass': {
-            inv.addCollectedItem?.({
-              id: 'library_pass',
-              name: 'Central Library Borrowing Pass',
-              category: 'Personal Items',
-              description: 'Active KL University Central Library borrowing card.',
-            });
+            if (!isFreeDay) {
+              inv.addCollectedItem?.({
+                id: 'library_pass',
+                name: 'Central Library Borrowing Pass',
+                category: 'Personal Items',
+                description: 'Active KL University Central Library borrowing card.',
+              });
+            }
             break;
           }
 
           case 'borrow_textbook': {
-            inv.addCollectedItem?.({
-              id: 'dsa_textbook',
-              name: 'Data Structures Textbook',
-              category: 'Other Collected Items',
-              description: 'Borrowed from KL Central Library (14-day loan).',
-            });
+            if (!isFreeDay) {
+              inv.addCollectedItem?.({
+                id: 'dsa_textbook',
+                name: 'Data Structures Textbook',
+                category: 'Other Collected Items',
+                description: 'Borrowed from KL Central Library (14-day loan).',
+              });
+            }
             break;
           }
 
           case 'collect_canteen_token': {
-            inv.addCollectedItem?.({
-              id: 'canteen_token',
-              name: 'Main Canteen Meal Token',
-              category: 'Other Collected Items',
-              description: 'KL Main Canteen lunch token.',
-            });
+            if (!isFreeDay) {
+              inv.addCollectedItem?.({
+                id: 'canteen_token',
+                name: 'Main Canteen Meal Token',
+                category: 'Other Collected Items',
+                description: 'KL Main Canteen lunch token.',
+              });
+            }
             break;
           }
 
           case 'add_friend_aarav': {
-            inv.addContact?.({
-              id: 'aarav',
-              name: 'Aarav Sharma',
-              role: 'B.Tech CSE - Year 1',
-              location: 'Recreation Area',
-            });
+            if (!isFreeDay) {
+              inv.addContact?.({
+                id: 'aarav',
+                name: 'Aarav Sharma',
+                role: 'B.Tech CSE - Year 1',
+                location: 'Recreation Area',
+              });
+            }
             break;
           }
 
           case 'add_friends_lawn': {
-            inv.addContact?.({
-              id: 'priya',
-              name: 'Priya Nair',
-              role: 'B.Tech CSE - Year 1',
-              location: 'Library Lawn',
-            });
-            inv.addContact?.({
-              id: 'rohan',
-              name: 'Rohan Verma',
-              role: 'B.Tech CSE - Year 1',
-              location: 'Library Lawn',
-            });
+            if (!isFreeDay) {
+              inv.addContact?.({
+                id: 'priya',
+                name: 'Priya Nair',
+                role: 'B.Tech CSE - Year 1',
+                location: 'Library Lawn',
+              });
+              inv.addContact?.({
+                id: 'rohan',
+                name: 'Rohan Verma',
+                role: 'B.Tech CSE - Year 1',
+                location: 'Library Lawn',
+              });
+            }
             break;
           }
 
           case 'collect_sports_badge': {
-            inv.addCollectedItem?.({
-              id: 'sports_badge',
-              name: 'KLU Sports Day Badge',
-              category: 'Other Collected Items',
-              description: 'Awarded for participating in Cricket & Basketball on Day 7.',
-            });
+            if (!isFreeDay) {
+              inv.addCollectedItem?.({
+                id: 'sports_badge',
+                name: 'KLU Sports Day Badge',
+                category: 'Other Collected Items',
+                description: 'Awarded for participating in Cricket & Basketball on Day 7.',
+              });
+            }
             break;
           }
 
           case 'collect_event_pass': {
-            inv.addCollectedItem?.({
-              id: 'freshers_event_pass',
-              name: 'Freshers Cultural Night Pass',
-              category: 'Documents',
-              description: 'VIP entry pass for the Open Air Theatre Freshers Celebration.',
-            });
+            if (!isFreeDay) {
+              inv.addCollectedItem?.({
+                id: 'freshers_event_pass',
+                name: 'Freshers Cultural Night Pass',
+                category: 'Documents',
+                description: 'VIP entry pass for the Open Air Theatre Freshers Celebration.',
+              });
+            }
             break;
           }
 
@@ -549,6 +680,30 @@ export const useMissionStore = create(
         const state = get();
         const currentTask = state.getCurrentTask();
         if (!currentTask) return;
+
+        if (state.playModeType === 'free-day') {
+          const nextFreeCompleted = {
+            ...state.freeCompletedTasks,
+            [currentTask.id]: true,
+          };
+          const dayData = MISSION_DAYS.find((d) => d.day === state.freeDayNumber);
+          const nextFreeIndex = state.freeTaskIndex + 1;
+          if (dayData && nextFreeIndex < dayData.tasks.length) {
+            set({
+              freeCompletedTasks: nextFreeCompleted,
+              freeTaskIndex: nextFreeIndex,
+            });
+            get().showToast(`Practice Task Completed: ${currentTask.title}`);
+          } else {
+            set({
+              freeCompletedTasks: nextFreeCompleted,
+              freeIsCompleted: true,
+            });
+            get().showToast(`Practice Day ${state.freeDayNumber} Complete! Pick another day or Continue Story.`);
+          }
+          saveAllProgress?.();
+          return;
+        }
 
         const nextCompleted = {
           ...state.completedTasks,
@@ -613,6 +768,12 @@ export const useMissionStore = create(
           freeExplorationMode: false,
           showCompletionModal: false,
           seniorConvoStep: SENIOR_CONVO_START_ID,
+          playModeType: 'story',
+          freeDayNumber: 1,
+          freeTaskIndex: 0,
+          freeCompletedTasks: {},
+          freeSeniorConvoStep: SENIOR_CONVO_START_ID,
+          freeIsCompleted: false,
           nearbyInteractable: null,
           activeDialogue: null,
           toastMessage: null,
@@ -630,6 +791,12 @@ export const useMissionStore = create(
         isCompleted: state.isCompleted,
         freeExplorationMode: state.freeExplorationMode,
         seniorConvoStep: state.seniorConvoStep,
+        playModeType: state.playModeType,
+        freeDayNumber: state.freeDayNumber,
+        freeTaskIndex: state.freeTaskIndex,
+        freeCompletedTasks: state.freeCompletedTasks,
+        freeSeniorConvoStep: state.freeSeniorConvoStep,
+        freeIsCompleted: state.freeIsCompleted,
       }),
     }
   )

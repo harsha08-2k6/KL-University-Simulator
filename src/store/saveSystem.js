@@ -167,6 +167,15 @@ function buildSavePayloadFromStores() {
       appMode: g.appMode || 'game',
       lastSavedAt: Date.now(),
     },
+    freeDay: {
+      playModeType: m.playModeType || 'story',
+      freeDayNumber: Number(m.freeDayNumber) || 1,
+      freeCompletedTasks:
+        m.freeCompletedTasks && typeof m.freeCompletedTasks === 'object'
+          ? m.freeCompletedTasks
+          : {},
+      storySavedPosition: g.storySavedPosition || null,
+    },
   };
 }
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckSquare, Square, Navigation, ChevronDown, ChevronUp, Award, Compass } from 'lucide-react';
+import { CheckSquare, Square, Navigation, ChevronDown, ChevronUp, Award, Compass, Calendar, Play } from 'lucide-react';
 import { MISSIONS_TITLE, MISSION_DAYS } from '../../data/missions.js';
 import { useMissionStore } from '../../store/missionStore.js';
 import { useGameStore } from '../../store/gameStore.js';
@@ -11,6 +11,12 @@ export default function MissionHUD() {
   const currentTaskIndex = useMissionStore((s) => s.currentTaskIndex);
   const completedTasks = useMissionStore((s) => s.completedTasks);
   const isCompleted = useMissionStore((s) => s.isCompleted);
+  const playModeType = useMissionStore((s) => s.playModeType);
+  const freeDayNumber = useMissionStore((s) => s.freeDayNumber);
+  const freeTaskIndex = useMissionStore((s) => s.freeTaskIndex);
+  const freeCompletedTasks = useMissionStore((s) => s.freeCompletedTasks);
+  const freeIsCompleted = useMissionStore((s) => s.freeIsCompleted);
+  const returnToStoryMode = useMissionStore((s) => s.returnToStoryMode);
   const showCompletionModal = useMissionStore((s) => s.showCompletionModal);
   const enableFreeExploration = useMissionStore((s) => s.enableFreeExploration);
   const toastMessage = useMissionStore((s) => s.toastMessage);
@@ -18,11 +24,18 @@ export default function MissionHUD() {
   const [showJourney, setShowJourney] = useState(false);
 
   const playerPosition = useGameStore((s) => s.playerState.position);
+  const openDaySelection = useGameStore((s) => s.openDaySelection);
 
-  const dayData = MISSION_DAYS.find((d) => d.day === currentDay) || MISSION_DAYS[0];
-  const currentTask = !isCompleted ? dayData.tasks[currentTaskIndex] : null;
+  const isFreeDayMode = playModeType === 'free-day';
+  const activeDayNum = isFreeDayMode ? freeDayNumber : currentDay;
+  const activeTaskIdx = isFreeDayMode ? freeTaskIndex : currentTaskIndex;
+  const activeCompletedMap = isFreeDayMode ? freeCompletedTasks : completedTasks;
+  const activeIsCompleted = isFreeDayMode ? freeIsCompleted : isCompleted;
 
-  const completedTodayCount = dayData.tasks.filter((t) => completedTasks[t.id]).length;
+  const dayData = MISSION_DAYS.find((d) => d.day === activeDayNum) || MISSION_DAYS[0];
+  const currentTask = !activeIsCompleted ? dayData.tasks[activeTaskIdx] : null;
+
+  const completedTodayCount = dayData.tasks.filter((t) => activeCompletedMap[t.id]).length;
   const completedDaysCount = isCompleted
     ? MISSION_DAYS.length
     : Math.max(0, currentDay - 1);
@@ -96,7 +109,7 @@ export default function MissionHUD() {
               {MISSIONS_TITLE}
             </div>
             <div style={{ fontSize: 13, fontWeight: 700, color: '#f8fafc', marginTop: 2 }}>
-              {isCompleted
+              {activeIsCompleted && !isFreeDayMode
                 ? 'Free Exploration Mode'
                 : `Day ${dayData.day}/10: ${dayData.title}`}
             </div>
@@ -111,9 +124,58 @@ export default function MissionHUD() {
           </button>
         </div>
 
+        {/* Mode Banner & Day Selection Quick Controls */}
+        <div
+          style={{
+            marginTop: 8,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 6,
+          }}
+        >
+          {isFreeDayMode && (
+            <span
+              className="free-mode-banner"
+              style={{
+                fontSize: 10,
+                fontWeight: 800,
+                letterSpacing: '0.05em',
+                padding: '2px 7px',
+                borderRadius: 999,
+                background: 'rgba(250, 204, 21, 0.16)',
+                border: '1px solid rgba(250, 204, 21, 0.45)',
+                color: '#fde047',
+              }}
+            >
+              FREE DAY SELECTION (PRACTICE)
+            </span>
+          )}
+          <button
+            type="button"
+            className="hud-button"
+            style={{ padding: '3px 8px', fontSize: 10.5, fontWeight: 700 }}
+            onClick={openDaySelection}
+          >
+            <Calendar size={11} />
+            <span>SELECT DAY</span>
+          </button>
+          {isFreeDayMode && (
+            <button
+              type="button"
+              className="hud-button active"
+              style={{ padding: '3px 8px', fontSize: 10.5, fontWeight: 700 }}
+              onClick={returnToStoryMode}
+            >
+              <Play size={11} />
+              <span>CONTINUE STORY</span>
+            </button>
+          )}
+        </div>
+
         {!collapsed && (
           <div style={{ marginTop: 10 }}>
-            {isCompleted ? (
+            {activeIsCompleted ? (
               <div
                 style={{
                   fontSize: 12,
@@ -126,7 +188,11 @@ export default function MissionHUD() {
                 }}
               >
                 <Compass size={16} color="#34d399" />
-                <span>All 10 Days completed! Explore KL University freely.</span>
+                <span>
+                  {isFreeDayMode
+                    ? `Practice Day ${dayData.day} complete! Pick another day or Continue Story.`
+                    : 'All 10 Days completed! Explore KL University freely.'}
+                </span>
               </div>
             ) : (
               <>
@@ -148,8 +214,8 @@ export default function MissionHUD() {
 
                 <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 5 }}>
                   {dayData.tasks.map((task, idx) => {
-                    const done = !!completedTasks[task.id];
-                    const active = idx === currentTaskIndex;
+                    const done = !!activeCompletedMap[task.id];
+                    const active = idx === activeTaskIdx;
                     return (
                       <li
                         key={task.id}

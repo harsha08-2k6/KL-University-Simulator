@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Backpack as BackpackIcon, Users, X } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore.js';
+import { useMissionStore } from '../../store/missionStore.js';
+import { useInventoryStore } from '../../store/inventoryStore.js';
 import { useInventory } from '../../hooks/useInventory.js';
 import { useWallet } from '../../hooks/useWallet.js';
 import { InventoryItem } from './InventoryItem.jsx';
@@ -20,10 +22,14 @@ export function Backpack() {
   const backpackOpen = useGameStore((s) => Boolean(s.backpackOpen));
   const setBackpackOpen = useGameStore((s) => s.setBackpackOpen);
   const toggleBackpack = useGameStore((s) => s.toggleBackpack);
+  const character = useGameStore((s) => s.character);
+
+  const playModeType = useMissionStore((s) => s.playModeType);
+  const freeDayNumber = useMissionStore((s) => s.freeDayNumber);
+  const getEffectiveItems = useInventoryStore((s) => s.getEffectiveItems);
 
   const {
     items,
-    itemsByCategory,
     idCardEquipped,
     contacts,
     toggleEquipIdCard,
@@ -34,15 +40,36 @@ export function Backpack() {
   const [activeTab, setActiveTab] = useState('All');
   const [selectedItemId, setSelectedItemId] = useState(null);
 
+  const isFreeDay = playModeType === 'free-day';
+
+  const effectiveItems = useMemo(
+    () => (isFreeDay ? getEffectiveItems(playModeType, freeDayNumber, character) : items),
+    [isFreeDay, playModeType, freeDayNumber, character, items, getEffectiveItems]
+  );
+
+  const effectiveByCategory = useMemo(() => {
+    const grouped = {
+      Documents: [],
+      'Student ID': [],
+      'Personal Items': [],
+      'Other Collected Items': [],
+    };
+    for (const item of effectiveItems) {
+      const cat = grouped[item.category] ? item.category : 'Other Collected Items';
+      grouped[cat].push(item);
+    }
+    return grouped;
+  }, [effectiveItems]);
+
   const selectedItem = useMemo(
-    () => items.find((i) => i.id === selectedItemId) || null,
-    [items, selectedItemId]
+    () => effectiveItems.find((i) => i.id === selectedItemId) || null,
+    [effectiveItems, selectedItemId]
   );
 
   const displayedItems = useMemo(() => {
-    if (activeTab === 'All') return items;
-    return itemsByCategory[activeTab] || [];
-  }, [activeTab, items, itemsByCategory]);
+    if (activeTab === 'All') return effectiveItems;
+    return effectiveByCategory[activeTab] || [];
+  }, [activeTab, effectiveItems, effectiveByCategory]);
 
   if (!backpackOpen) return null;
 
@@ -77,9 +104,18 @@ export function Backpack() {
           <div className="backpack-title-wrap">
             <BackpackIcon size={20} className="backpack-title-icon" />
             <div>
-              <h2 className="backpack-title">MY BACKPACK</h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <h2 className="backpack-title">MY BACKPACK</h2>
+                {isFreeDay && (
+                  <span className="practice-mode-badge">
+                    PRACTICE MODE • DAY {freeDayNumber}
+                  </span>
+                )}
+              </div>
               <p className="backpack-subtitle">
-                Campus Documents, Student ID & Collected Items
+                {isFreeDay
+                  ? 'Practice Mode documents (Story saves are protected)'
+                  : 'Campus Documents, Student ID & Collected Items'}
               </p>
             </div>
           </div>
@@ -108,10 +144,10 @@ export function Backpack() {
               {TABS.map((tab) => {
                 const count =
                   tab === 'All'
-                    ? items.length
+                    ? effectiveItems.length
                     : tab === 'Wallet'
                     ? formattedBalance
-                    : (itemsByCategory[tab] || []).length;
+                    : (effectiveByCategory[tab] || []).length;
                 return (
                   <button
                     key={tab}

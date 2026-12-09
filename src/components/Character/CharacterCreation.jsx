@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Play, RotateCw, RotateCcw, User, Sparkles, AlertTriangle } from 'lucide-react';
+import { Play, RotateCw, RotateCcw, User, Sparkles, AlertTriangle, Calendar } from 'lucide-react';
 import { GENDERS, OUTFITS } from '../../data/characterConfig.js';
 import { useGameStore } from '../../store/gameStore.js';
+import { useMissionStore } from '../../store/missionStore.js';
 import CharacterPreview from './CharacterPreview.jsx';
 
 const ACCESSORIES = [
@@ -18,6 +19,15 @@ export default function CharacterCreation() {
   const startGame = useGameStore((s) => s.startGame);
   const newGame = useGameStore((s) => s.newGame);
   const enterBuilderMode = useGameStore((s) => s.enterBuilderMode);
+  const openDaySelection = useGameStore((s) => s.openDaySelection);
+  const returnToStoryMode = useMissionStore((s) => s.returnToStoryMode);
+
+  const handleContinueStory = () => {
+    const trimmed = nameInput.trim() || character.name || 'Student';
+    setCharacterField('name', trimmed);
+    returnToStoryMode?.();
+    startGame(trimmed, { preservePosition: true });
+  };
 
   const [autoRotate, setAutoRotate] = useState(true);
   const [confirmingNewGame, setConfirmingNewGame] = useState(false);
@@ -211,6 +221,28 @@ export default function CharacterCreation() {
             <button
               type="button"
               className="hud-button"
+              onClick={openDaySelection}
+              style={{ padding: '14px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+              title="Practice any day in Free Day Selection Mode"
+            >
+              <Calendar size={15} />
+              <span>SELECT DAY</span>
+            </button>
+            {hasStartedGame && (
+              <button
+                type="button"
+                className="hud-button active"
+                onClick={handleContinueStory}
+                style={{ padding: '14px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                title="Resume your saved Story Progression"
+              >
+                <Play size={14} fill="currentColor" />
+                <span>CONTINUE STORY</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="hud-button"
               onClick={enterBuilderMode}
               style={{ padding: '14px 16px' }}
             >
@@ -228,7 +260,7 @@ export default function CharacterCreation() {
             </button>
             <button type="submit" className="char-start-btn" style={{ flex: 1 }}>
               <Play size={18} fill="currentColor" />
-              <span>START GAME</span>
+              <span>{hasStartedGame ? 'START AT GATE' : 'START GAME'}</span>
             </button>
           </div>
 

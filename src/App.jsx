@@ -9,6 +9,7 @@ import CharacterCreation from './components/Character/CharacterCreation.jsx';
 import GameScene from './components/Game/GameScene.jsx';
 import GameHUD from './components/Game/GameHUD.jsx';
 import GamePauseMenu from './components/Game/GamePauseMenu.jsx';
+import DaySelectionScreen from './components/Game/DaySelectionScreen.jsx';
 import WelcomeScreen from './components/Game/WelcomeScreen.jsx';
 import MobileControls from './components/Controls/MobileControls.jsx';
 import LoadingScreen from './components/UI/LoadingScreen.jsx';
@@ -16,6 +17,7 @@ import LoadingScreen from './components/UI/LoadingScreen.jsx';
 export default function App() {
   const appMode = useGameStore((s) => s.appMode);
   const phase = useGameStore((s) => s.phase);
+  const daySelectionOpen = useGameStore((s) => s.daySelectionOpen);
   const welcomeBackMessage = useGameStore((s) => s.welcomeBackMessage);
   const clearWelcomeBackMessage = useGameStore((s) => s.clearWelcomeBackMessage);
 
@@ -66,6 +68,7 @@ export default function App() {
         <MapControls />
         <LoadingScreen />
         <UpdatesComingSoonBadge />
+        {daySelectionOpen && <DaySelectionScreen />}
         <WelcomeNoticeModal />
       </div>
     );
@@ -77,6 +80,7 @@ export default function App() {
       <div className="app-container">
         <CharacterCreation />
         <UpdatesComingSoonBadge />
+        {daySelectionOpen && <DaySelectionScreen />}
         <WelcomeNoticeModal />
       </div>
     );
@@ -94,6 +98,7 @@ export default function App() {
       <MobileControls />
       <LoadingScreen />
       <UpdatesComingSoonBadge />
+      {daySelectionOpen && phase !== 'playing' && <DaySelectionScreen />}
       <WelcomeNoticeModal />
     </div>
   );

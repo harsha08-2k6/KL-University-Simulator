@@ -12,6 +12,7 @@ import { SPORTS_FACILITIES } from '../../data/facilities.js';
 import { MAIN_CANTEEN_CONFIG } from '../Scene/Buildings/MainCanteen.jsx';
 import MissionHUD from './MissionHUD.jsx';
 import DialogueBox from './DialogueBox.jsx';
+import DaySelectionScreen from './DaySelectionScreen.jsx';
 import Backpack from '../Inventory/Backpack.jsx';
 
 const MAP_W = 200;
@@ -178,13 +179,21 @@ export default function GameHUD() {
   const currentDay = useMissionStore((s) => s.currentDay);
   const currentTaskIndex = useMissionStore((s) => s.currentTaskIndex);
   const isCompleted = useMissionStore((s) => s.isCompleted);
+  const playModeType = useMissionStore((s) => s.playModeType);
+  const freeDayNumber = useMissionStore((s) => s.freeDayNumber);
+  const freeTaskIndex = useMissionStore((s) => s.freeTaskIndex);
+  const freeIsCompleted = useMissionStore((s) => s.freeIsCompleted);
   const walletBalance = useWalletStore((s) => s.balance);
   const nearbyDoor = useDoorStore((s) => s.nearbyDoor);
   const openDoors = useDoorStore((s) => s.openDoors);
   const toggleDoor = useDoorStore((s) => s.toggleDoor);
 
-  const dayData = MISSION_DAYS.find((d) => d.day === currentDay);
-  const currentTask = !isCompleted && dayData ? dayData.tasks[currentTaskIndex] : null;
+  const activeDayNum = playModeType === 'free-day' ? freeDayNumber : currentDay;
+  const activeTaskIdx = playModeType === 'free-day' ? freeTaskIndex : currentTaskIndex;
+  const activeIsCompleted = playModeType === 'free-day' ? freeIsCompleted : isCompleted;
+
+  const dayData = MISSION_DAYS.find((d) => d.day === activeDayNum);
+  const currentTask = !activeIsCompleted && dayData ? dayData.tasks[activeTaskIdx] : null;
   const activeWaypoint = currentTask?.targetPosition || null;
 
   const statusText = !playerState.isGrounded
@@ -323,8 +332,9 @@ export default function GameHUD() {
         </div>
       )}
 
-      {/* Dialogue & Backpack Modals */}
+      {/* Dialogue, Day Selection & Backpack Modals */}
       <DialogueBox />
+      <DaySelectionScreen />
       <Backpack />
 
       {/* Bottom-Left Minimap */}

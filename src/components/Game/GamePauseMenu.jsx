@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Play, RotateCcw, Users, Map, Sparkles, AlertTriangle } from 'lucide-react';
+import { Play, RotateCcw, Users, Map, Sparkles, AlertTriangle, Calendar } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore.js';
+import { useMissionStore } from '../../store/missionStore.js';
 
 export default function GamePauseMenu() {
   const phase = useGameStore((s) => s.phase);
@@ -9,6 +10,9 @@ export default function GamePauseMenu() {
   const newGame = useGameStore((s) => s.newGame);
   const exitToCharacterCreation = useGameStore((s) => s.exitToCharacterCreation);
   const enterBuilderMode = useGameStore((s) => s.enterBuilderMode);
+  const openDaySelection = useGameStore((s) => s.openDaySelection);
+  const playModeType = useMissionStore((s) => s.playModeType);
+  const returnToStoryMode = useMissionStore((s) => s.returnToStoryMode);
 
   const [confirmingNewGame, setConfirmingNewGame] = useState(false);
 
@@ -17,6 +21,15 @@ export default function GamePauseMenu() {
   const handleConfirmNewGame = () => {
     setConfirmingNewGame(false);
     newGame();
+  };
+
+  const handleContinueStory = () => {
+    returnToStoryMode?.();
+    resumeGame();
+  };
+
+  const handleSelectDay = () => {
+    openDaySelection();
   };
 
   return (
@@ -72,6 +85,26 @@ export default function GamePauseMenu() {
             >
               <Play size={16} fill="currentColor" />
               <span>Resume</span>
+            </button>
+
+            {playModeType === 'free-day' && (
+              <button
+                type="button"
+                className="pause-btn primary"
+                onClick={handleContinueStory}
+              >
+                <Play size={16} fill="currentColor" />
+                <span>CONTINUE STORY</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="pause-btn"
+              onClick={handleSelectDay}
+            >
+              <Calendar size={16} />
+              <span>SELECT DAY</span>
             </button>
 
             <button

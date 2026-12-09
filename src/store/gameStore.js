@@ -162,6 +162,10 @@ export const useGameStore = create((set, get) => ({
   isBackpackOpen: false,
   backpackOpen: false,
   isDialogueOpen: false,
+  daySelectionOpen: false,
+
+  openDaySelection: () => set({ daySelectionOpen: true }),
+  closeDaySelection: () => set({ daySelectionOpen: false }),
 
   openBackpack: () => set({ isBackpackOpen: true, backpackOpen: true }),
   closeBackpack: () => set({ isBackpackOpen: false, backpackOpen: false }),
@@ -201,7 +205,32 @@ export const useGameStore = create((set, get) => ({
 
   character: initialCharacter,
   playerPosition: [...initialPosition],
+  storySavedPosition: unifiedSave?.freeDay?.storySavedPosition || null,
   pendingTeleport: null,
+
+  saveStoryPosition: () => {
+    const state = get();
+    if (state.storySavedPosition) return;
+    const saved = {
+      position: Array.isArray(state.playerPosition)
+        ? [...state.playerPosition]
+        : [...DEFAULT_SPAWN_POS],
+      rotationY:
+        typeof state.playerState?.rotationY === 'number'
+          ? state.playerState.rotationY
+          : SPAWN_CONFIG.rotationY,
+    };
+    set({ storySavedPosition: saved });
+    saveAllProgress();
+  },
+
+  restoreStoryPosition: () => {
+    const state = get();
+    const saved = state.storySavedPosition;
+    if (!saved) return;
+    set({ storySavedPosition: null });
+    get().teleportPlayer(saved.position, saved.rotationY);
+  },
 
   showWelcome: false,
   restartToken: 0,
@@ -229,8 +258,9 @@ export const useGameStore = create((set, get) => ({
       return { character: nextState.character };
     }),
 
-  startGame: (overrideName) => {
+  startGame: (overrideName, options = {}) => {
     const state = get();
+    const isContinuingOrFreeDay = Boolean(state.hasStartedGame || options?.fromFreeDay);
     const playerName =
       (typeof overrideName === 'string' && overrideName.trim()) ||
       state.character.name ||
@@ -239,26 +269,33 @@ export const useGameStore = create((set, get) => ({
       ...state.character,
       name: playerName,
     };
-    const nextPlayerState = createDefaultPlayerState(DEFAULT_SPAWN_POS);
+    const nextPosition =
+      options?.preservePosition && Array.isArray(state.playerPosition)
+        ? [...state.playerPosition]
+        : [...DEFAULT_SPAWN_POS];
+    const nextPlayerState = createDefaultPlayerState(nextPosition);
     const nextPartial = {
       appMode: 'game',
       phase: 'playing',
-      hasStartedGame: true,
+      hasStartedGame: options?.fromFreeDay ? state.hasStartedGame : true,
       mainGateOpen: false,
       welcomeBackMessage: null,
-      showWelcome: true,
+      showWelcome: !options?.fromFreeDay,
       isBackpackOpen: false,
       backpackOpen: false,
       isDialogueOpen: false,
+      daySelectionOpen: false,
       restartToken: state.restartToken + 1,
       character: nextCharacter,
-      playerPosition: [...DEFAULT_SPAWN_POS],
+      playerPosition: nextPosition,
       playerState: nextPlayerState,
     };
     set(nextPartial);
     persistSaveState({ ...state, ...nextPartial });
-    triggerInitAdmissionForm(playerName);
-    triggerInitWallet();
+    if (!isContinuingOrFreeDay) {
+      triggerInitAdmissionForm(playerName);
+      triggerInitWallet();
+    }
     saveAllProgress();
   },
 
@@ -310,6 +347,8 @@ export const useGameStore = create((set, get) => ({
       isBackpackOpen: false,
       backpackOpen: false,
       isDialogueOpen: false,
+      daySelectionOpen: false,
+      storySavedPosition: null,
       restartToken: state.restartToken + 1,
       character: { ...DEFAULT_CHARACTER },
       playerPosition: [...DEFAULT_SPAWN_POS],
