@@ -159,7 +159,7 @@ export const MISSION_DAYS = [
         npcId: 'id_card_counter',
         npcName: 'ID Card Counter Staff',
         locationName: 'ID Card Collection Counter',
-        targetPosition: [-265, 0.12, 93.5],
+        targetPosition: [-271.2, 0.12, 132.0],
         dialogue: {
           greeting: 'Welcome to the ID Card Counter! Let me verify your admission details and print your KL University ID Card.',
           options: [
@@ -178,7 +178,7 @@ export const MISSION_DAYS = [
         npcId: 'id_card_counter',
         npcName: 'ID Card Counter Staff',
         locationName: 'ID Card Collection Counter',
-        targetPosition: [-265, 0.12, 93.5],
+        targetPosition: [-271.2, 0.12, 132.0],
         dialogue: {
           greeting: 'Your ID Card is now in your Backpack [B] under Student ID. You should equip it on your lanyard so it is visible on campus!',
           options: [
@@ -202,7 +202,7 @@ export const MISSION_DAYS = [
         npcId: 'self_equip',
         npcName: 'ID Card Equip Check',
         locationName: 'Open Backpack [B] & Equip ID',
-        targetPosition: [-265, 0.12, 93.5],
+        targetPosition: [-271.2, 0.12, 132.0],
         autoCompleteOnEquip: true,
         dialogue: {
           greeting: 'To complete this task, open your Backpack [B], click your KL University ID Card, and press EQUIP.',
