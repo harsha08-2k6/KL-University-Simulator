@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { BUILDINGS } from '../../data/buildings.js';
 import { useCampusStore } from '../../store/useCampusStore.js';
+import MainGateAnimated from '../Gate/MainGateAnimated.jsx';
+import AcademicDoors from './AcademicDoors.jsx';
+import PerimeterWall from './PerimeterWall.jsx';
 
 /**
  * Computes wing rectangles in local building coordinates for each supported shape.
@@ -482,6 +485,9 @@ function CampusBuilding({ building }) {
 export function Buildings({ buildings = BUILDINGS, onSelectBuilding = null }) {
   return (
     <group name="campus-buildings">
+      <MainGateAnimated />
+      <AcademicDoors />
+      <PerimeterWall />
       {buildings
         .filter((b) => !b.skipGenericRender)
         .map((building) => (

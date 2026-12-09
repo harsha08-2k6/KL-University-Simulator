@@ -1,16 +1,26 @@
 import React, { useState } from 'react';
-import { Play, RotateCw, User, Sparkles } from 'lucide-react';
+import { Play, RotateCw, RotateCcw, User, Sparkles, AlertTriangle } from 'lucide-react';
 import { GENDERS, OUTFITS } from '../../data/characterConfig.js';
 import { useGameStore } from '../../store/gameStore.js';
 import CharacterPreview from './CharacterPreview.jsx';
 
+const ACCESSORIES = [
+  { id: 'none', label: 'None' },
+  { id: 'glasses', label: 'Glasses' },
+  { id: 'cap', label: 'Cap' },
+  { id: 'watch', label: 'Watch' },
+];
+
 export default function CharacterCreation() {
   const character = useGameStore((s) => s.character);
+  const hasStartedGame = useGameStore((s) => s.hasStartedGame);
   const setCharacterField = useGameStore((s) => s.setCharacterField);
   const startGame = useGameStore((s) => s.startGame);
+  const newGame = useGameStore((s) => s.newGame);
   const enterBuilderMode = useGameStore((s) => s.enterBuilderMode);
 
   const [autoRotate, setAutoRotate] = useState(true);
+  const [confirmingNewGame, setConfirmingNewGame] = useState(false);
   const [nameInput, setNameInput] = useState(
     character.name === 'Student' ? '' : character.name
   );
@@ -19,7 +29,13 @@ export default function CharacterCreation() {
     e.preventDefault();
     const trimmed = nameInput.trim() || 'Student';
     setCharacterField('name', trimmed);
-    startGame();
+    startGame(trimmed);
+  };
+
+  const handleConfirmNewGame = () => {
+    setConfirmingNewGame(false);
+    setNameInput('');
+    newGame();
   };
 
   return (
@@ -35,6 +51,7 @@ export default function CharacterCreation() {
           <CharacterPreview
             gender={character.gender}
             outfitId={character.outfitId}
+            accessory={character.accessory || 'none'}
             autoRotate={autoRotate}
           />
 
@@ -122,8 +139,75 @@ export default function CharacterCreation() {
             </div>
           </div>
 
+          {/* Accessory Selection */}
+          <div className="char-field">
+            <span className="char-label">Accessory</span>
+            <div className="char-outfit-grid">
+              {ACCESSORIES.map((acc) => {
+                const active = (character.accessory || 'none') === acc.id;
+                return (
+                  <button
+                    key={acc.id}
+                    type="button"
+                    onClick={() => setCharacterField('accessory', acc.id)}
+                    className={`char-outfit-chip ${active ? 'active' : ''}`}
+                  >
+                    <span>{acc.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Explicit New Game Confirmation */}
+          {confirmingNewGame && (
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '10px',
+                padding: '12px',
+                borderRadius: '10px',
+                background: 'rgba(127, 29, 29, 0.25)',
+                border: '1px solid rgba(248, 113, 113, 0.35)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', color: '#fecaca', fontSize: '12.5px', lineHeight: 1.45 }}>
+                <AlertTriangle size={16} color="#f87171" style={{ flexShrink: 0, marginTop: '2px' }} />
+                <span>
+                  Are you sure you want to start a new game? Your existing progress,
+                  wallet, and collected documents will be reset.
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="hud-button"
+                  style={{ flex: 1, justifyContent: 'center' }}
+                  onClick={() => setConfirmingNewGame(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="hud-button"
+                  style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    background: 'rgba(220, 38, 38, 0.35)',
+                    borderColor: 'rgba(248, 113, 113, 0.5)',
+                    color: '#fecaca',
+                  }}
+                  onClick={handleConfirmNewGame}
+                >
+                  Confirm New Game
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Start Game CTA */}
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button
               type="button"
               className="hud-button"
@@ -132,11 +216,34 @@ export default function CharacterCreation() {
             >
               Campus View
             </button>
+            <button
+              type="button"
+              className="hud-button"
+              onClick={() => setConfirmingNewGame(true)}
+              title={hasStartedGame ? 'Reset saved progress and start fresh' : 'Reset character customization'}
+              style={{ padding: '14px 14px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            >
+              <RotateCcw size={15} />
+              <span>NEW GAME</span>
+            </button>
             <button type="submit" className="char-start-btn" style={{ flex: 1 }}>
               <Play size={18} fill="currentColor" />
               <span>START GAME</span>
             </button>
           </div>
+
+          <p
+            style={{
+              margin: '2px 0 0 0',
+              fontSize: '11.5px',
+              color: '#94a3b8',
+              lineHeight: 1.4,
+            }}
+          >
+            <strong style={{ color: '#cbd5e1' }}>RECOMMENDED:</strong> For the
+            best and smoothest gameplay experience, we recommend playing on a
+            laptop or desktop computer.
+          </p>
         </form>
       </div>
     </div>

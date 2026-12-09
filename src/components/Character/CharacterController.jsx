@@ -30,16 +30,44 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
   const velocityRef = useRef({ x: 0, z: 0 });
   const linvelTargetRef = useRef({ x: 0, y: 0, z: 0 });
   const lastHudStateRef = useRef({ x: NaN, y: NaN, z: NaN, speed: -1, isRunning: false, isGrounded: true });
-  const charRotYRef = useRef(SPAWN_CONFIG.rotationY);
+
+  const initialPos = useGameStore.getState().playerPosition || [
+    SPAWN_CONFIG.x,
+    SPAWN_CONFIG.y,
+    SPAWN_CONFIG.z,
+  ];
+  const initialRotY = useGameStore.getState().playerState?.rotationY ?? SPAWN_CONFIG.rotationY;
+  const charRotYRef = useRef(initialRotY);
   const hudTimerRef = useRef(0);
 
   const keysRef = useGameControls();
   const character = useGameStore((s) => s.character);
   const phase = useGameStore((s) => s.phase);
+  const isBackpackOpen = useGameStore((s) => s.isBackpackOpen);
+  const isDialogueOpen = useGameStore((s) => s.isDialogueOpen);
   const restartToken = useGameStore((s) => s.restartToken);
+  const pendingTeleport = useGameStore((s) => s.pendingTeleport);
+  const prevRestartTokenRef = useRef(restartToken);
+
+  // Sync initial playerPosRef on mount (preserving saved/mode-switched position)
+  useEffect(() => {
+    const pos = useGameStore.getState().playerPosition || [
+      SPAWN_CONFIG.x,
+      SPAWN_CONFIG.y,
+      SPAWN_CONFIG.z,
+    ];
+    playerPosRef.current.set(pos[0], pos[1], pos[2]);
+    if (bodyRef.current) {
+      bodyRef.current.setTranslation({ x: pos[0], y: pos[1], z: pos[2] }, true);
+      bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    }
+  }, [playerPosRef]);
 
   // Reset player position and orientation to the KL University Main Gate on start/restart
   useEffect(() => {
+    if (prevRestartTokenRef.current === restartToken) return;
+    prevRestartTokenRef.current = restartToken;
+
     if (!bodyRef.current) return;
     bodyRef.current.setTranslation(
       { x: SPAWN_CONFIG.x, y: SPAWN_CONFIG.y, z: SPAWN_CONFIG.z },
@@ -54,8 +82,68 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
     }
   }, [restartToken, playerPosRef]);
 
+  // Immediately teleport Rapier rigid body when pendingTeleport is requested (e.g. Day 2 Main Gate spawn)
+  useEffect(() => {
+    if (!pendingTeleport || !bodyRef.current) return;
+    const [tx, ty, tz] = pendingTeleport.position || [
+      SPAWN_CONFIG.x,
+      SPAWN_CONFIG.y,
+      SPAWN_CONFIG.z,
+    ];
+    const rotY =
+      typeof pendingTeleport.rotationY === 'number'
+        ? pendingTeleport.rotationY
+        : SPAWN_CONFIG.rotationY;
+
+    bodyRef.current.setTranslation({ x: tx, y: ty, z: tz }, true);
+    bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    velocityRef.current = { x: 0, z: 0 };
+    charRotYRef.current = rotY;
+    playerPosRef.current.set(tx, ty, tz);
+    if (visualGroupRef.current) {
+      visualGroupRef.current.rotation.y = rotY;
+    }
+    useGameStore.getState().clearPendingTeleport();
+  }, [pendingTeleport, playerPosRef]);
+
   useFrame((_, delta) => {
-    if (!bodyRef.current || phase !== 'playing') return;
+    if (!bodyRef.current) return;
+
+    const teleport = useGameStore.getState().pendingTeleport;
+    if (teleport) {
+      const [tx, ty, tz] = teleport.position || [
+        SPAWN_CONFIG.x,
+        SPAWN_CONFIG.y,
+        SPAWN_CONFIG.z,
+      ];
+      const rotY =
+        typeof teleport.rotationY === 'number'
+          ? teleport.rotationY
+          : SPAWN_CONFIG.rotationY;
+      bodyRef.current.setTranslation({ x: tx, y: ty, z: tz }, true);
+      bodyRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      velocityRef.current = { x: 0, z: 0 };
+      charRotYRef.current = rotY;
+      playerPosRef.current.set(tx, ty, tz);
+      if (visualGroupRef.current) {
+        visualGroupRef.current.rotation.y = rotY;
+      }
+      useGameStore.getState().clearPendingTeleport();
+      return;
+    }
+
+    const movementPaused = isBackpackOpen || isDialogueOpen || phase !== 'playing';
+    if (movementPaused) {
+      velocityRef.current.x = 0;
+      velocityRef.current.z = 0;
+      animStateRef.current.speed = 0;
+      animStateRef.current.isRunning = false;
+      const curVel = bodyRef.current.linvel();
+      if (Math.abs(curVel.x) > 0.01 || Math.abs(curVel.z) > 0.01) {
+        bodyRef.current.setLinvel({ x: 0, y: curVel.y, z: 0 }, true);
+      }
+      return;
+    }
 
     const dt = Math.min(delta, 0.05);
     const keys = keysRef.current;
@@ -155,7 +243,7 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
     animStateRef.current.isRunning = wantsRun && horizSpeed > MOVEMENT_CONFIG.walkSpeed + 1.2;
     animStateRef.current.isGrounded = isGrounded;
 
-    // Throttled HUD & Minimap state update (~10 Hz, skipped when idle/unchanged)
+    // Throttled HUD, Minimap & localStorage position sync (~10 Hz, skipped when idle/unchanged)
     hudTimerRef.current += dt;
     if (hudTimerRef.current >= 0.1) {
       hudTimerRef.current = 0;
@@ -195,15 +283,16 @@ export default function CharacterController({ playerPosRef, cameraYawRef }) {
       colliders={false}
       mass={1}
       type="dynamic"
-      position={[SPAWN_CONFIG.x, SPAWN_CONFIG.y, SPAWN_CONFIG.z]}
+      position={initialPos}
       enabledRotations={[false, false, false]}
       linearDamping={0.4}
     >
       <CapsuleCollider args={[0.52, 0.34]} position={[0, 0.86, 0]} />
-      <group ref={visualGroupRef} rotation={[0, SPAWN_CONFIG.rotationY, 0]}>
+      <group ref={visualGroupRef} rotation={[0, initialRotY, 0]}>
         <PlayerCharacter
           gender={character.gender}
           outfitId={character.outfitId}
+          accessory={character.accessory || 'none'}
           animStateRef={animStateRef}
         />
       </group>

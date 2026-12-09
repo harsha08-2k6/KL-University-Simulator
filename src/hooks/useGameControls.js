@@ -1,8 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useGameStore } from '../store/gameStore.js';
+import { useMissionStore } from '../store/missionStore.js';
+import { useDoorStore } from '../store/doorStore.js';
+import { SENIOR_CONVERSATION } from '../data/seniorConversation.js';
 
 /**
- * Tracks desktop keyboard input (WASD / Arrows, Shift, Space, Esc)
+ * Tracks desktop keyboard input (WASD / Arrows, Shift, Space, E, B, Esc)
  * and merges mobile joystick/button state from useGameStore.
  */
 export function useGameControls() {
@@ -16,10 +19,72 @@ export function useGameControls() {
   });
 
   useEffect(() => {
+    const clearMovementKeys = () => {
+      keysRef.current.forward = false;
+      keysRef.current.backward = false;
+      keysRef.current.left = false;
+      keysRef.current.right = false;
+      keysRef.current.run = false;
+      keysRef.current.jump = false;
+    };
+
     const onKeyDown = (e) => {
       // Ignore keyboard movement while typing in character name input
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      const gameState = useGameStore.getState();
+      const missionState = useMissionStore.getState();
+      const isBackpackOpen = Boolean(gameState.isBackpackOpen || gameState.backpackOpen);
+      const isDialogueOpen = Boolean(gameState.isDialogueOpen || missionState.activeDialogue);
+
+      if (e.code === 'KeyB') {
+        if (gameState.phase === 'playing' && !isDialogueOpen) {
+          clearMovementKeys();
+          gameState.toggleBackpack?.();
+        }
+        return;
+      }
+
+      if (e.code === 'Escape') {
+        if (isDialogueOpen) {
+          missionState.closeDialogue?.();
+          return;
+        }
+        if (isBackpackOpen) {
+          gameState.closeBackpack?.();
+          return;
+        }
+        if (gameState.phase === 'playing') gameState.pauseGame();
+        else if (gameState.phase === 'paused') gameState.resumeGame();
+        return;
+      }
+
+      if (e.code === 'KeyE') {
+        if (isDialogueOpen && missionState.activeDialogue?.isSeniorConvo && !e.repeat) {
+          const node = SENIOR_CONVERSATION[missionState.activeDialogue.convoStepId];
+          if (node && !node.choices) {
+            missionState.advanceSeniorConvo?.();
+          }
+          return;
+        }
+        if (!isBackpackOpen && !isDialogueOpen && gameState.phase === 'playing' && !e.repeat) {
+          if (missionState.nearbyInteractable) {
+            missionState.interactNearby?.();
+          } else {
+            const doorState = useDoorStore.getState();
+            if (doorState.nearbyDoor) {
+              doorState.toggleDoor?.(doorState.nearbyDoor.id);
+            }
+          }
+        }
+        return;
+      }
+
+      if (isBackpackOpen || isDialogueOpen) {
+        clearMovementKeys();
+        return;
+      }
 
       switch (e.code) {
         case 'KeyW':
@@ -45,12 +110,6 @@ export function useGameControls() {
         case 'Space':
           keysRef.current.jump = true;
           break;
-        case 'Escape': {
-          const { phase, pauseGame, resumeGame } = useGameStore.getState();
-          if (phase === 'playing') pauseGame();
-          else if (phase === 'paused') resumeGame();
-          break;
-        }
         default:
           break;
       }
@@ -87,14 +146,7 @@ export function useGameControls() {
     };
 
     const onBlur = () => {
-      keysRef.current = {
-        forward: false,
-        backward: false,
-        left: false,
-        right: false,
-        run: false,
-        jump: false,
-      };
+      clearMovementKeys();
     };
 
     window.addEventListener('keydown', onKeyDown);

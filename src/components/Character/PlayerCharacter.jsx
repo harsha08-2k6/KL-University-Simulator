@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { GENDERS, OUTFITS } from '../../data/characterConfig.js';
 import { updateCharacterPose } from './CharacterAnimations.jsx';
+import { useInventoryStore } from '../../store/inventoryStore.js';
 
 /**
  * Articulated 3D human character supporting Male & Female proportions,
@@ -11,9 +12,11 @@ import { updateCharacterPose } from './CharacterAnimations.jsx';
 export default function PlayerCharacter({
   gender = 'male',
   outfitId = 'kl-casual',
+  accessory = 'none',
   animStateRef = null,
   previewIdle = false,
 }) {
+  const idCardEquipped = useInventoryStore((s) => s.idCardEquipped);
   const rootRef = useRef();
   const torsoRef = useRef();
   const leftHipRef = useRef();
@@ -64,6 +67,9 @@ export default function PlayerCharacter({
       skin: new THREE.MeshStandardMaterial({ color: genderCfg.skinTone, roughness: 0.7 }),
       hair: new THREE.MeshStandardMaterial({ color: genderCfg.hairColor, roughness: 0.82 }),
       eye: new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.3 }),
+      lanyard: new THREE.MeshStandardMaterial({ color: '#8b1e24', roughness: 0.6 }),
+      idCard: new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.4 }),
+      idClip: new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.3, metalness: 0.6 }),
     }),
     [outfit, genderCfg]
   );
@@ -164,6 +170,45 @@ export default function PlayerCharacter({
         <mesh position={[0, p.torsoHeight * 0.94, 0.01]} material={materials.accent} castShadow>
           <boxGeometry args={[p.shoulderWidth * 0.45, 0.06, p.chestDepth * 0.95]} />
         </mesh>
+
+        {/* Visible 3D KL University Lanyard & ID Card Badge when equipped */}
+        {idCardEquipped && (
+          <group position={[0, 0, p.chestDepth * 0.5 + 0.008]}>
+            {/* Left & Right Lanyard Straps from neck/collar to chest clip */}
+            <mesh
+              position={[-0.042, p.torsoHeight * 0.85, -0.004]}
+              rotation={[0, 0, -0.28]}
+              material={materials.lanyard}
+              castShadow
+            >
+              <boxGeometry args={[0.018, 0.17, 0.008]} />
+            </mesh>
+            <mesh
+              position={[0.042, p.torsoHeight * 0.85, -0.004]}
+              rotation={[0, 0, 0.28]}
+              material={materials.lanyard}
+              castShadow
+            >
+              <boxGeometry args={[0.018, 0.17, 0.008]} />
+            </mesh>
+            {/* Metallic Clip */}
+            <mesh position={[0, p.torsoHeight * 0.75, 0.002]} material={materials.idClip}>
+              <boxGeometry args={[0.022, 0.022, 0.012]} />
+            </mesh>
+            {/* ID Card Body */}
+            <mesh position={[0, p.torsoHeight * 0.675, 0.005]} material={materials.idCard} castShadow>
+              <boxGeometry args={[0.075, 0.105, 0.008]} />
+            </mesh>
+            {/* KL Maroon Header Strip on ID Card */}
+            <mesh position={[0, p.torsoHeight * 0.715, 0.01]} material={materials.lanyard}>
+              <boxGeometry args={[0.072, 0.022, 0.003]} />
+            </mesh>
+            {/* Student Photo Accent on ID Card */}
+            <mesh position={[-0.015, p.torsoHeight * 0.67, 0.01]} material={materials.top}>
+              <boxGeometry args={[0.024, 0.03, 0.003]} />
+            </mesh>
+          </group>
+        )}
 
         {/* Campus Backpack */}
         <mesh position={[0, p.torsoHeight * 0.55, -p.chestDepth * 0.72]} material={materials.backpack} castShadow>

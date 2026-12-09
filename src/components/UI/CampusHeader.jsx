@@ -8,6 +8,7 @@ export default function CampusHeader() {
   const selectedLocation = useCampusStore((state) => state.selectedLocation);
   const setSelectedLocation = useCampusStore((state) => state.setSelectedLocation);
   const enterGameMode = useGameStore((state) => state.enterGameMode);
+  const hasStartedGame = useGameStore((state) => state.hasStartedGame);
 
   const locationCategory = selectedLocation
     ? selectedLocation.category || selectedLocation.type || 'Location'
@@ -81,10 +82,10 @@ export default function CampusHeader() {
           className="hud-button active"
           onClick={enterGameMode}
           style={{ marginLeft: '6px', padding: '5px 10px' }}
-          title="Launch Third-Person Simulator"
+          title={hasStartedGame ? 'Return to Third-Person Simulator' : 'Launch Third-Person Simulator'}
         >
           <Play size={12} fill="currentColor" />
-          <span>Play Mode</span>
+          <span>{hasStartedGame ? 'RETURN TO GAME' : 'Play Mode'}</span>
         </button>
       </div>
 

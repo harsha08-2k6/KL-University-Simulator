@@ -8,6 +8,7 @@ import Buildings from './Buildings.jsx';
 import MainCanteen from './Buildings/MainCanteen.jsx';
 import RBlock from './Buildings/RBlock.jsx';
 import SateeshCanteen from './Buildings/SateeshCanteen.jsx';
+import FeeCabin from './Buildings/FeeCabin.jsx';
 import SportsFacilities from './SportsFacilities.jsx';
 import Canteens from './Canteens.jsx';
 import Landscaping from './Landscaping.jsx';
@@ -85,6 +86,7 @@ export default function CampusScene() {
         <MainCanteen />
         <RBlock />
         <SateeshCanteen />
+        <FeeCabin />
         <SportsFacilities />
         <Canteens />
         <Landscaping />

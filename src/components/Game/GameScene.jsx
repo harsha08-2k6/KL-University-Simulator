@@ -10,6 +10,8 @@ import Buildings from '../Scene/Buildings.jsx';
 import MainCanteen from '../Scene/Buildings/MainCanteen.jsx';
 import RBlock from '../Scene/Buildings/RBlock.jsx';
 import SateeshCanteen from '../Scene/Buildings/SateeshCanteen.jsx';
+import FeeCabin from '../Scene/Buildings/FeeCabin.jsx';
+import WaypointBeacon from './WaypointBeacon.jsx';
 import SportsFacilities from '../Scene/SportsFacilities.jsx';
 import Canteens from '../Scene/Canteens.jsx';
 import Landscaping from '../Scene/Landscaping.jsx';
@@ -102,6 +104,8 @@ export default function GameScene() {
           <MainCanteen />
           <RBlock />
           <SateeshCanteen />
+          <FeeCabin />
+          <WaypointBeacon />
           <SportsFacilities />
           <Canteens />
           <Landscaping />

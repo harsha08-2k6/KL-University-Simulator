@@ -7,6 +7,7 @@ import {
 import StudentNPC from './StudentNPC.jsx';
 import SportsActivities from './SportsActivities.jsx';
 import CanteenActivities from './CanteenActivities.jsx';
+import StoryNPCs from './StoryNPCs.jsx';
 
 function RoadPedestrian({ walker }) {
   const pathInfo = useMemo(() => {
@@ -74,6 +75,9 @@ function RoadPedestrian({ walker }) {
 export default function CampusLife() {
   return (
     <group name="campus-life-npcs">
+      {/* Interactive 10-Day Story NPCs & Props */}
+      <StoryNPCs />
+
       {/* Active Sports Players on Every Court */}
       <SportsActivities />
 
@@ -119,14 +123,14 @@ export default function CampusLife() {
         />
       ))}
 
-      {/* Security Officers at KL University Main Gate (OPEN) & Boys Hostel Gate (CLOSED) */}
+      {/* Security Officers at KL University Main Gate (outside approach & north pillar) & Boys Hostel Gate (CLOSED) */}
       <StudentNPC
         id="guard-main-gate-south"
         gender="male"
         topColor="#0369a1"
         bottomColor="#0f172a"
         shoeColor="#111827"
-        initialPosition={[-368.2, 0.12, -15.4]}
+        initialPosition={[-373.5, 0.12, -14.8]}
         initialRotation={-Math.PI / 2}
         onTick={(_, t) => ({ mode: 'idle', phase: t })}
       />
