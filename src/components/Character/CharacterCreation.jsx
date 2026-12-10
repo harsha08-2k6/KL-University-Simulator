@@ -84,7 +84,22 @@ export default function CharacterCreation() {
         {/* Right: Customization Form */}
         <form className="char-form-pane" onSubmit={handleStart}>
           <div>
-            <div className="char-kicker">KL UNIVERSITY • OPEN-WORLD SIMULATOR</div>
+            <div
+              className="char-kicker"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+            >
+              <img
+                src="./klu-logo.png"
+                alt="KL University Campus Simulator logo"
+                style={{
+                  height: '28px',
+                  width: 'auto',
+                  flexShrink: 0,
+                  filter: 'drop-shadow(0 0 4px rgba(248, 250, 252, 0.35))',
+                }}
+              />
+              <span>KL UNIVERSITY • OPEN-WORLD SIMULATOR</span>
+            </div>
             <h2 className="char-title">Create Your Student</h2>
             <p className="char-subtitle">
               Customize your character before spawning at the KL University Main Gate.

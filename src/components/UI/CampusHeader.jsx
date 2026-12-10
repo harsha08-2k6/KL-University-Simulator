@@ -40,7 +40,16 @@ export default function CampusHeader() {
           padding: '8px 14px',
         }}
       >
-        <Building2 size={16} color="#38bdf8" />
+        <img
+          src="./klu-logo.png"
+          alt="KL University Campus Simulator logo"
+          style={{
+            height: '26px',
+            width: 'auto',
+            flexShrink: 0,
+            filter: 'drop-shadow(0 0 4px rgba(248, 250, 252, 0.35))',
+          }}
+        />
         <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
           <span
             style={{

@@ -115,19 +115,38 @@ export default function WelcomeNoticeModal() {
           <span>CAMPUS SIMULATOR NOTICE</span>
         </div>
 
-        <h2
-          id="welcome-notice-heading"
+        <div
           style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
             margin: '0 0 12px 0',
-            fontSize: '20px',
-            fontWeight: 800,
-            lineHeight: 1.25,
-            color: '#f8fafc',
-            letterSpacing: '0.01em',
           }}
         >
-          WELCOME TO KL UNIVERSITY CAMPUS SIMULATOR!
-        </h2>
+          <img
+            src="./klu-logo.png"
+            alt="KL University Campus Simulator logo"
+            style={{
+              height: '36px',
+              width: 'auto',
+              flexShrink: 0,
+              filter: 'drop-shadow(0 0 4px rgba(248, 250, 252, 0.35))',
+            }}
+          />
+          <h2
+            id="welcome-notice-heading"
+            style={{
+              margin: 0,
+              fontSize: '20px',
+              fontWeight: 800,
+              lineHeight: 1.25,
+              color: '#f8fafc',
+              letterSpacing: '0.01em',
+            }}
+          >
+            WELCOME TO KL UNIVERSITY CAMPUS SIMULATOR!
+          </h2>
+        </div>
 
         <div
           style={{

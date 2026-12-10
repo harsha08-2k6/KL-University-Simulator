@@ -1,6 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#0f172a"/>
-  <rect x="3" y="3" width="58" height="58" rx="11" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2"/>
-  <path d="M18 44V20h5v10.5L33.5 20H40L28.5 31.5 40.5 44h-6.6L25 34.4 23 36.4V44h-5z" fill="#38bdf8"/>
-  <path d="M43 44V20h5v19.5h8V44H43z" fill="#f8fafc"/>
+  <defs>
+    <linearGradient id="klBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="klAccent" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#klBg)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+  <!-- Campus Roof / Pediment -->
+  <path d="M32 10L12 20h40L32 10z" fill="url(#klAccent)"/>
+  <rect x="14" y="21" width="36" height="3" rx="1" fill="#7dd3fc" fill-opacity="0.85"/>
+  <!-- University Pillars / Gate -->
+  <rect x="16" y="26" width="5" height="22" rx="1" fill="#e2e8f0"/>
+  <rect x="43" y="26" width="5" height="22" rx="1" fill="#e2e8f0"/>
+  <!-- KL Monogram Center -->
+  <path d="M24 27h3.6v8.2L34 27h4.4l-6.6 8.2L38.8 46h-4.5l-5.1-8.2-1.6 2V46H24V27z" fill="#38bdf8"/>
+  <!-- Campus Base Steps -->
+  <rect x="12" y="49" width="40" height="4" rx="1.5" fill="url(#klAccent)"/>
 </svg>

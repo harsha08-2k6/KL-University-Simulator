@@ -47,6 +47,15 @@ export default function LoadingScreen() {
           padding: '24px',
         }}
       >
+        <img
+          src="./klu-logo.png"
+          alt="KL University Campus Simulator logo"
+          style={{
+            height: '52px',
+            width: 'auto',
+            filter: 'drop-shadow(0 0 6px rgba(248, 250, 252, 0.35))',
+          }}
+        />
         <div
           style={{
             width: '44px',
