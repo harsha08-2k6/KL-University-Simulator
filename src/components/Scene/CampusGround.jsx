@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { CAMPUS_INFO, CANAL_PATH } from '../../data/campusLayout.js';
 
@@ -65,11 +65,12 @@ export default function CampusGround() {
   const campusWidth = bounds.maxX - bounds.minX;
   const campusDepth = bounds.maxZ - bounds.minZ;
 
-  const { canalWaterGeo, canalBankGeo, canalBedGeo } = useMemo(() => {
+  const { canalWaterGeo, canalBankGeo, canalBedGeo, sharedPatchGeo } = useMemo(() => {
     return {
       canalBankGeo: createRibbonGeometry(CANAL_PATH, 30, 0.02, 80),
       canalBedGeo: createRibbonGeometry(CANAL_PATH, 20, 0.05, 80),
       canalWaterGeo: createRibbonGeometry(CANAL_PATH, 16, 0.14, 80),
+      sharedPatchGeo: new THREE.PlaneGeometry(1, 1),
     };
   }, []);
 
@@ -130,11 +131,12 @@ export default function CampusGround() {
       {agriculturalFields.map((patch, idx) => (
         <mesh
           key={idx}
+          geometry={sharedPatchGeo}
+          scale={[patch.w, patch.d, 1]}
           rotation={[-Math.PI / 2, 0, patch.rot]}
           position={[patch.x, -0.1, patch.z]}
           receiveShadow
         >
-          <planeGeometry args={[patch.w, patch.d]} />
           <meshStandardMaterial color={patch.color} roughness={0.95} metalness={0.02} />
         </mesh>
       ))}

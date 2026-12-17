@@ -15,7 +15,7 @@ export default function CharacterPreview({
   return (
     <Canvas
       shadows
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 1.35, 3.05], fov: 38, near: 0.1, far: 50 }}
       gl={{ antialias: true }}
     >
@@ -26,7 +26,7 @@ export default function CharacterPreview({
         castShadow
         position={[3, 5, 4]}
         intensity={1.6}
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[512, 512]}
       />
       <directionalLight position={[-3, 3, -3]} intensity={0.45} color="#38bdf8" />
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, RotateCw, RotateCcw, User, Sparkles, AlertTriangle, Calendar, Lock } from 'lucide-react';
+import { Play, RotateCw, RotateCcw, User, Sparkles, AlertTriangle, Calendar, Lock, Home, Compass } from 'lucide-react';
 import { GENDERS, OUTFITS } from '../../data/characterConfig.js';
 import { useGameStore } from '../../store/gameStore.js';
 import { useMissionStore } from '../../store/missionStore.js';
@@ -19,6 +19,8 @@ export default function CharacterCreation() {
   const startGame = useGameStore((s) => s.startGame);
   const newGame = useGameStore((s) => s.newGame);
   const enterBuilderMode = useGameStore((s) => s.enterBuilderMode);
+  const enterWelcomeMode = useGameStore((s) => s.enterWelcomeMode);
+  const enterNavigationMode = useGameStore((s) => s.enterNavigationMode);
   const openDaySelection = useGameStore((s) => s.openDaySelection);
   const returnToStoryMode = useMissionStore((s) => s.returnToStoryMode);
   const completedDays = useMissionStore((s) => s.completedDays);
@@ -56,6 +58,36 @@ export default function CharacterCreation() {
 
   return (
     <div className="char-creation-backdrop">
+      <div
+        style={{
+          position: 'fixed',
+          top: '16px',
+          left: '16px',
+          zIndex: 40,
+          display: 'flex',
+          gap: '8px',
+          flexWrap: 'wrap',
+        }}
+      >
+        <button
+          type="button"
+          className="hud-button"
+          onClick={enterWelcomeMode}
+          style={{ padding: '7px 12px' }}
+        >
+          <Home size={14} />
+          <span>KL NAV Home</span>
+        </button>
+        <button
+          type="button"
+          className="hud-button"
+          onClick={enterNavigationMode}
+          style={{ padding: '7px 12px' }}
+        >
+          <Compass size={14} />
+          <span>Campus Navigation</span>
+        </button>
+      </div>
       <div className="char-creation-card hud-glass">
         {/* Left: Interactive 3D Character Preview */}
         <div className="char-preview-pane">

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 
@@ -8,7 +8,9 @@ export const FEE_CABIN_ROTATION = [0, 0, 0];
 /**
  * Procedural CanvasTexture for the "ADMISSION FEE PAYMENT" fascia signboard.
  */
+let cachedFeeSignTexture = null;
 function createFeeSignboardTexture() {
+  if (cachedFeeSignTexture) return cachedFeeSignTexture;
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 192;
@@ -43,6 +45,7 @@ function createFeeSignboardTexture() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  cachedFeeSignTexture = texture;
   return texture;
 }
 

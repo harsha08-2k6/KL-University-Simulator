@@ -4,7 +4,16 @@ import { CAMPUS_INFO } from '../../data/campusLayout.js';
 
 export default function LoadingScreen() {
   const isLoaded = useCampusStore((state) => state.isLoaded);
+  const setIsLoaded = useCampusStore((state) => state.setIsLoaded);
   const [shouldRender, setShouldRender] = useState(true);
+
+  useEffect(() => {
+    if (isLoaded) return undefined;
+    const fallbackTimer = setTimeout(() => {
+      setIsLoaded(true);
+    }, 3000);
+    return () => clearTimeout(fallbackTimer);
+  }, [isLoaded, setIsLoaded]);
 
   useEffect(() => {
     if (!isLoaded) {

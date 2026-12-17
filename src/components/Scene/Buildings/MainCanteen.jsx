@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { BUILDINGS } from '../../../data/buildings.js';
@@ -29,7 +29,9 @@ export const MAIN_CANTEEN_CONFIG = {
  * Creates a crisp CanvasTexture for the red "KL MAIN CANTEEN" lettering
  * on the white/light-grey upper facade.
  */
+let cachedCanteenSignTex = null;
 function createCanteenSignTexture() {
+  if (cachedCanteenSignTex) return cachedCanteenSignTex;
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 192;
@@ -56,13 +58,16 @@ function createCanteenSignTexture() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  cachedCanteenSignTex = texture;
   return texture;
 }
 
 /**
  * Creates a perforated lattice ventilation grille texture for the upper wall vents.
  */
+let cachedVentGrilleTex = null;
 function createVentGrilleTexture() {
+  if (cachedVentGrilleTex) return cachedVentGrilleTex;
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 64;
@@ -88,6 +93,7 @@ function createVentGrilleTexture() {
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  cachedVentGrilleTex = texture;
   return texture;
 }
 

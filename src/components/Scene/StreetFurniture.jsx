@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ROADS } from '../../data/roads.js';
 import { PLAZAS } from '../../data/facilities.js';
@@ -124,7 +124,9 @@ function generateFurnitureTransforms() {
 /**
  * Creates a crisp procedural signboard CanvasTexture for the KL University entrance arch.
  */
+let cachedEntranceSignTex = null;
 function createEntranceSignTexture() {
+  if (cachedEntranceSignTex) return cachedEntranceSignTex;
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 256;
@@ -154,6 +156,7 @@ function createEntranceSignTexture() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.anisotropy = 4;
   texture.needsUpdate = true;
+  cachedEntranceSignTex = texture;
   return texture;
 }
 
@@ -265,7 +268,9 @@ function MainEntranceArchway() {
 /**
  * Creates a crisp CanvasTexture for the Boys Hostel Gate signboard.
  */
+let cachedBoysHostelSignTex = null;
 function createBoysHostelSignTexture() {
+  if (cachedBoysHostelSignTex) return cachedBoysHostelSignTex;
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 128;
@@ -291,6 +296,7 @@ function createBoysHostelSignTexture() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.anisotropy = 4;
   texture.needsUpdate = true;
+  cachedBoysHostelSignTex = texture;
   return texture;
 }
 

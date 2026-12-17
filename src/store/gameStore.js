@@ -140,8 +140,8 @@ const initialWelcomeBackMessage =
     : null;
 
 export const useGameStore = create((set, get) => ({
-  // 'game' (default third-person simulator) | 'builder' (optional campus overview)
-  appMode: 'game',
+  // 'welcome' (KL NAV home) | 'navigation' (Campus Navigation) | 'game' (Campus Exploration Game) | 'builder' (Campus View)
+  appMode: 'welcome',
 
   // 'character-creation' | 'playing' | 'paused'
   phase: initialPhase,
@@ -179,6 +179,38 @@ export const useGameStore = create((set, get) => ({
       return { isBackpackOpen: next, backpackOpen: next };
     }),
   setDialogueOpen: (bool) => set({ isDialogueOpen: Boolean(bool) }),
+
+  enterWelcomeMode: () =>
+    set((state) => {
+      if (state.appMode === 'game') {
+        persistSaveState(state);
+        saveAllProgress();
+      }
+      return {
+        appMode: 'welcome',
+        showWelcome: false,
+        isBackpackOpen: false,
+        backpackOpen: false,
+        isDialogueOpen: false,
+        daySelectionOpen: false,
+      };
+    }),
+
+  enterNavigationMode: () =>
+    set((state) => {
+      if (state.appMode === 'game') {
+        persistSaveState(state);
+        saveAllProgress();
+      }
+      return {
+        appMode: 'navigation',
+        showWelcome: false,
+        isBackpackOpen: false,
+        backpackOpen: false,
+        isDialogueOpen: false,
+        daySelectionOpen: false,
+      };
+    }),
 
   enterGameMode: () =>
     set((state) => ({

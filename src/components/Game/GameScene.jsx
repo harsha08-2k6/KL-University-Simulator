@@ -70,7 +70,7 @@ export default function GameScene() {
   return (
     <Canvas
       shadows
-      dpr={isMobile ? [1, 1.2] : [1, 1.5]}
+      dpr={isMobile ? [1, 1.15] : [1, 1.25]}
       camera={{
         position: [SPAWN_CONFIG.x - 7, 4.5, SPAWN_CONFIG.z],
         fov: 55,

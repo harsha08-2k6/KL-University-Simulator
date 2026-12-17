@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Sky } from '@react-three/drei';
 import { useCampusStore } from '../../store/useCampusStore.js';
+import { useGameStore } from '../../store/gameStore.js';
 import CampusGround from './CampusGround.jsx';
 import Roads from './Roads.jsx';
 import Buildings from './Buildings.jsx';
@@ -15,6 +16,7 @@ import Landscaping from './Landscaping.jsx';
 import StreetFurniture from './StreetFurniture.jsx';
 import CampusLife from '../NPC/CampusLife.jsx';
 import CameraController from '../Camera/CameraController.jsx';
+import CampusNavOverlay3D from './CampusNavOverlay3D.jsx';
 
 function SceneReady() {
   const setIsLoaded = useCampusStore((s) => s.setIsLoaded);
@@ -51,11 +53,12 @@ function detectIsMobile() {
 
 export default function CampusScene() {
   const isMobile = useMemo(() => detectIsMobile(), []);
+  const appMode = useGameStore((s) => s.appMode);
 
   return (
     <Canvas
       shadows
-      dpr={isMobile ? [1, 1.2] : [1, 1.5]}
+      dpr={isMobile ? [1, 1.15] : [1, 1.25]}
       camera={{ position: [0, 380, 420], fov: 45, near: 1, far: 3000 }}
       gl={{
         antialias: !isMobile,
@@ -84,7 +87,7 @@ export default function CampusScene() {
         position={[320, 420, 240]}
         intensity={1.75}
         color="#fffbeb"
-        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={isMobile ? -450 : -600}
         shadow-camera-right={isMobile ? 450 : 600}
         shadow-camera-top={isMobile ? 450 : 600}
@@ -106,7 +109,8 @@ export default function CampusScene() {
         <Canteens />
         <Landscaping />
         <StreetFurniture />
-        <CampusLife />
+        {appMode !== 'navigation' && <CampusLife />}
+        {appMode === 'navigation' && <CampusNavOverlay3D />}
       </Suspense>
 
       <CameraController />

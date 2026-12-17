@@ -7,7 +7,21 @@ const DEFAULT_CAMERA_TARGET = {
 
 export const useCampusStore = create((set) => ({
   selectedLocation: null,
-  setSelectedLocation: (loc) => set({ selectedLocation: loc }),
+  setSelectedLocation: (loc) =>
+    set((state) => {
+      if (!loc) return { selectedLocation: null };
+      const prev = state.recentLocations.filter((item) => item.id !== loc.id);
+      return {
+        selectedLocation: loc,
+        recentLocations: [loc, ...prev].slice(0, 5),
+      };
+    }),
+
+  recentLocations: [],
+
+  activeRoute: null,
+  setActiveRoute: (route) => set({ activeRoute: route }),
+  clearActiveRoute: () => set({ activeRoute: null }),
 
   cameraMode: 'overview',
   setCameraMode: (mode) => set({ cameraMode: mode }),

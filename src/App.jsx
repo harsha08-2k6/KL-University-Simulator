@@ -1,19 +1,22 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Maximize2, Smartphone } from 'lucide-react';
 import { useGameStore } from './store/gameStore.js';
-import CampusScene from './components/Scene/CampusScene.jsx';
 import CampusHeader from './components/UI/CampusHeader.jsx';
 import NavigationPanel from './components/UI/NavigationPanel.jsx';
 import MapControls from './components/UI/MapControls.jsx';
 import WelcomeNoticeModal, { UpdatesComingSoonBadge } from './components/UI/WelcomeNoticeModal.jsx';
-import CharacterCreation from './components/Character/CharacterCreation.jsx';
-import GameScene from './components/Game/GameScene.jsx';
 import GameHUD from './components/Game/GameHUD.jsx';
 import GamePauseMenu from './components/Game/GamePauseMenu.jsx';
 import DaySelectionScreen from './components/Game/DaySelectionScreen.jsx';
 import WelcomeScreen from './components/Game/WelcomeScreen.jsx';
 import MobileControls from './components/Controls/MobileControls.jsx';
 import LoadingScreen from './components/UI/LoadingScreen.jsx';
+import ExperienceSelectionScreen from './components/Home/ExperienceSelectionScreen.jsx';
+
+const CampusScene = lazy(() => import('./components/Scene/CampusScene.jsx'));
+const CampusNavigationView = lazy(() => import('./components/Navigation/CampusNavigationView.jsx'));
+const CharacterCreation = lazy(() => import('./components/Character/CharacterCreation.jsx'));
+const GameScene = lazy(() => import('./components/Game/GameScene.jsx'));
 
 export function isTouchDevice() {
   if (typeof window === 'undefined') return false;
@@ -163,16 +166,38 @@ export default function App() {
   ) : null;
 
   const seoSummary = (
-    <section className="sr-only" aria-label="About KL University Campus Simulator">
-      <h1>KL University Campus Simulator — Explore KL University in 3D</h1>
+    <section className="sr-only" aria-label="About KL NAV">
+      <h1>KL NAV — KL University Navigation &amp; 3D Campus Explorer</h1>
       <p>
-        Explore KL University through an interactive 3D campus simulator. Discover academic
-        blocks including R Block, navigate campus roads and landmarks from the Main Gate, visit
-        the Main Canteen, Sateesh Canteen, Fee Cabin, and sports facilities, complete campus
-        missions, and experience a virtual university environment.
+        Explore KL University through KL NAV. Choose Campus Navigation to search academic blocks,
+        departments, libraries, hostels, cafeterias, sports facilities, and parking areas with
+        3D campus map directions, or launch the Campus Exploration Game to experience the virtual
+        university environment.
       </p>
     </section>
   );
+
+  // Initial Experience Selection Screen (KL NAV Home)
+  if (appMode === 'welcome') {
+    return (
+      <div className="app-container">
+        {seoSummary}
+        <ExperienceSelectionScreen />
+      </div>
+    );
+  }
+
+  // Campus Navigation Dual Experience
+  if (appMode === 'navigation') {
+    return (
+      <div className="app-container">
+        {seoSummary}
+        <Suspense fallback={<div style={{ width: '100%', height: '100%', background: '#0f172a' }} />}>
+          <CampusNavigationView />
+        </Suspense>
+      </div>
+    );
+  }
 
   // Optional: Campus Overview / Building Stage
   if (appMode === 'builder') {
@@ -180,7 +205,9 @@ export default function App() {
       <div className="app-container">
         {seoSummary}
         <div className="canvas-wrapper">
-          <CampusScene />
+          <Suspense fallback={null}>
+            <CampusScene />
+          </Suspense>
         </div>
         <CampusHeader />
         <NavigationPanel />
@@ -198,7 +225,9 @@ export default function App() {
     return (
       <div className="app-container">
         {seoSummary}
-        <CharacterCreation />
+        <Suspense fallback={<LoadingScreen />}>
+          <CharacterCreation />
+        </Suspense>
         <UpdatesComingSoonBadge />
         {daySelectionOpen && <DaySelectionScreen />}
         <WelcomeNoticeModal />
@@ -210,7 +239,9 @@ export default function App() {
     <div className="app-container">
       {seoSummary}
       <div className="canvas-wrapper">
-        <GameScene />
+        <Suspense fallback={null}>
+          <GameScene />
+        </Suspense>
       </div>
       <GameHUD />
       <WelcomeScreen />

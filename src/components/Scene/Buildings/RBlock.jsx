@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { BUILDINGS } from '../../../data/buildings.js';
@@ -8,7 +8,9 @@ import { useCampusStore } from '../../../store/useCampusStore.js';
  * Procedural CanvasTexture for the signature dark bronze/mahogany
  * vertical louver screen (brise-soleil) seen on R Block's upper floors.
  */
+let cachedLouverTexture = null;
 function createLouverScreenTexture() {
+  if (cachedLouverTexture) return cachedLouverTexture;
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -41,13 +43,16 @@ function createLouverScreenTexture() {
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.anisotropy = 4;
+  cachedLouverTexture = texture;
   return texture;
 }
 
 /**
  * Procedural CanvasTexture for the lower-level glazed curtain wall.
  */
+let cachedCurtainTexture = null;
 function createCurtainWallTexture() {
+  if (cachedCurtainTexture) return cachedCurtainTexture;
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -77,6 +82,7 @@ function createCurtainWallTexture() {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
+  cachedCurtainTexture = texture;
   return texture;
 }
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { SPORTS_FACILITIES } from '../../data/facilities.js';
 import { useCampusStore } from '../../store/useCampusStore.js';

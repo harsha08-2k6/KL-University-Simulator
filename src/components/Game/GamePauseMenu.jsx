@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, RotateCcw, Users, Map, Sparkles, AlertTriangle, Calendar, Lock } from 'lucide-react';
+import { Play, RotateCcw, Users, Map, Sparkles, AlertTriangle, Calendar, Lock, Home, Compass } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore.js';
 import { useMissionStore } from '../../store/missionStore.js';
 
@@ -10,6 +10,8 @@ export default function GamePauseMenu() {
   const newGame = useGameStore((s) => s.newGame);
   const exitToCharacterCreation = useGameStore((s) => s.exitToCharacterCreation);
   const enterBuilderMode = useGameStore((s) => s.enterBuilderMode);
+  const enterNavigationMode = useGameStore((s) => s.enterNavigationMode);
+  const enterWelcomeMode = useGameStore((s) => s.enterWelcomeMode);
   const openDaySelection = useGameStore((s) => s.openDaySelection);
   const playModeType = useMissionStore((s) => s.playModeType);
   const returnToStoryMode = useMissionStore((s) => s.returnToStoryMode);
@@ -118,6 +120,24 @@ export default function GamePauseMenu() {
             >
               {daySelectionUnlocked ? <Calendar size={16} /> : <Lock size={16} />}
               <span>{daySelectionUnlocked ? 'SELECT DAY' : 'SELECT DAY (Unlocks after Day 2)'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="pause-btn"
+              onClick={enterNavigationMode}
+            >
+              <Compass size={16} />
+              <span>Campus Navigation</span>
+            </button>
+
+            <button
+              type="button"
+              className="pause-btn"
+              onClick={enterWelcomeMode}
+            >
+              <Home size={16} />
+              <span>KL NAV Home</span>
             </button>
 
             <button

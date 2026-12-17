@@ -125,6 +125,9 @@ export default function ThirdPersonCamera({ playerPosRef, cameraYawRef }) {
     };
   }, [gl, cameraYawRef]);
 
+  const targetGoalRef = useRef(new THREE.Vector3());
+  const desiredCamPosRef = useRef(new THREE.Vector3());
+
   useFrame((_, delta) => {
     if (phase === 'character-creation') return;
 
@@ -132,7 +135,7 @@ export default function ThirdPersonCamera({ playerPosRef, cameraYawRef }) {
     const py = playerPosRef.current.y;
     const pz = playerPosRef.current.z;
 
-    const targetGoal = new THREE.Vector3(px, py + 1.45, pz);
+    const targetGoal = targetGoalRef.current.set(px, py + 1.45, pz);
     smoothTargetRef.current.lerp(targetGoal, Math.min(1, delta * 14));
 
     const yaw = cameraYawRef.current;
@@ -140,7 +143,7 @@ export default function ThirdPersonCamera({ playerPosRef, cameraYawRef }) {
     const dist = distanceRef.current;
 
     const horizDist = Math.cos(pitch) * dist;
-    const desiredCamPos = new THREE.Vector3(
+    const desiredCamPos = desiredCamPosRef.current.set(
       smoothTargetRef.current.x + Math.sin(yaw) * horizDist,
       Math.max(0.7, smoothTargetRef.current.y + Math.sin(pitch) * dist),
       smoothTargetRef.current.z + Math.cos(yaw) * horizDist

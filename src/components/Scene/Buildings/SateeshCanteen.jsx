@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { BUILDINGS } from '../../../data/buildings.js';
@@ -8,7 +8,9 @@ import { useCampusStore } from '../../../store/useCampusStore.js';
  * Procedural CanvasTexture for the signature dark charcoal fascia
  * with yellow/gold "SATISH CANTEEN" signboard and McCain / food graphics.
  */
+let cachedSateeshTexture = null;
 function createSateeshFasciaTexture() {
+  if (cachedSateeshTexture) return cachedSateeshTexture;
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 128;
@@ -59,6 +61,7 @@ function createSateeshFasciaTexture() {
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  cachedSateeshTexture = texture;
   return texture;
 }
 
