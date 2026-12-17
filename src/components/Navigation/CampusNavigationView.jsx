@@ -235,7 +235,9 @@ export default function CampusNavigationView() {
           >
             <img src="./klu-logo.png" alt="KL NAV Logo" className="klnav-topbar-logo" />
             <div className="klnav-topbar-title-wrap">
-              <span className="klnav-topbar-title">KL NAV</span>
+              <span className="klnav-topbar-title">
+                <span className="kl-red">KL</span> NAV
+              </span>
               <span className="klnav-topbar-sub">Campus Navigation</span>
             </div>
           </button>

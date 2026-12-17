@@ -3680,22 +3680,11 @@ body,
   width: 100%;
   height: 100%;
   overflow-y: auto;
-  background:
-    radial-gradient(circle at 12% 14%, rgba(37, 99, 235, 0.14), transparent 36%),
-    radial-gradient(circle at 88% 82%, rgba(6, 182, 212, 0.14), transparent 40%),
-    linear-gradient(160deg, #f8fafc 0%, #eef2ff 52%, #e0f2fe 100%);
+  background: #f5f7fa;
   color: #0f172a;
   display: flex;
-  justify-content: center;
-  padding: 28px 20px 40px;
-}
-
-.klnav-home-inner {
-  width: 100%;
-  max-width: 1080px;
-  display: flex;
   flex-direction: column;
-  gap: 28px;
+  align-items: center;
 }
 
 .klnav-home-header {
@@ -3708,22 +3697,34 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 18px;
+  padding: 9px 18px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.klnav-home-inner {
+  width: 100%;
+  max-width: 1080px;
+  padding: 14px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  justify-content: center;
 }
 
 .klnav-brand-logo {
-  height: 30px;
+  height: 28px;
   width: auto;
   display: block;
 }
 
 .klnav-brand-divider {
   width: 1px;
-  height: 24px;
+  height: 22px;
   background: rgba(15, 23, 42, 0.14);
 }
 
@@ -3731,6 +3732,13 @@ body,
   display: flex;
   flex-direction: column;
   line-height: 1.15;
+}
+
+.kl-red {
+  color: #b9393f;
+  font-family: 'Montserrat', 'Arial Black', 'Segoe UI', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.03em;
 }
 
 .klnav-brand-name {
@@ -3743,28 +3751,53 @@ body,
 .klnav-brand-sub {
   font-size: 11px;
   font-weight: 500;
-  color: #475569;
+  color: #64748b;
 }
 
 .klnav-hero {
   text-align: center;
-  max-width: 680px;
+  max-width: 620px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.klnav-hero-eyebrow {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.09);
+  border: 1px solid rgba(37, 99, 235, 0.18);
 }
 
 .klnav-hero-title {
   margin: 0;
-  font-size: clamp(28px, 4.2vw, 44px);
+  font-size: clamp(28px, 3.8vw, 40px);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: #0f172a;
+  line-height: 1.15;
 }
 
 .klnav-hero-subtitle {
-  margin: 10px 0 0;
-  font-size: clamp(14.5px, 1.8vw, 17px);
-  line-height: 1.6;
+  margin: 0;
+  font-size: clamp(14px, 1.5vw, 16px);
+  line-height: 1.55;
   color: #475569;
+  max-width: 520px;
+}
+
+.klnav-home-footer {
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
+  padding-top: 4px;
 }
 
 .klnav-cards-grid {
@@ -3775,64 +3808,64 @@ body,
 }
 
 .klnav-card {
-  border-radius: 22px;
+  border-radius: 14px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .klnav-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
 }
 
 .klnav-card-nav {
   background: #ffffff;
-  border: 1px solid rgba(37, 99, 235, 0.18);
-  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+  border: 1px solid #dbe3ee;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
 }
 
 .klnav-card-nav:hover {
-  border-color: rgba(37, 99, 235, 0.45);
-  box-shadow: 0 24px 54px rgba(37, 99, 235, 0.14);
+  border-color: #2563eb;
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.1);
 }
 
 .klnav-card-game {
-  background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+  background: #111827;
+  border: 1px solid #1f2937;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
 }
 
 .klnav-card-game:hover {
-  border-color: rgba(56, 189, 248, 0.55);
-  box-shadow: 0 24px 54px rgba(2, 132, 199, 0.25);
+  border-color: #0284c7;
+  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.18);
 }
 
 .klnav-card-preview {
   position: relative;
-  height: 205px;
-  padding: 14px;
+  height: 196px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .klnav-card-preview-nav {
-  background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%);
-  border-bottom: 1px solid rgba(37, 99, 235, 0.12);
+  background: #eef4fb;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 10px;
 }
 
 .kl-nav-preview-svg {
   width: 100%;
   height: 100%;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  border-radius: 8px;
 }
 
 .klnav-card-preview-game {
-  background: radial-gradient(circle at 50% 45%, rgba(14, 165, 233, 0.22), rgba(2, 6, 23, 0.9));
-  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+  background: #0b1120;
+  border-bottom: 1px solid #1f2937;
   overflow: hidden;
 }
 
@@ -3840,15 +3873,8 @@ body,
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 12px;
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding-bottom: 10px;
   overflow: hidden;
-  background: #0f172a;
+  background: #0b1120;
 }
 
 .klnav-game-preview-img {
@@ -3943,11 +3969,11 @@ body,
 }
 
 .klnav-card-body {
-  padding: 22px 24px 24px;
+  padding: 15px 20px 18px;
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 12px;
+  gap: 8px;
 }
 
 .klnav-card-tag {
@@ -4040,12 +4066,12 @@ body,
 }
 
 .klnav-card-btn-nav {
-  background: linear-gradient(135deg, #1d4ed8, #0284c7);
+  background: #1d4ed8;
   color: #ffffff;
 }
 
 .klnav-card-btn-game {
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  background: #0284c7;
   color: #ffffff;
 }
 
@@ -4623,7 +4649,17 @@ body,
   display: inline-block;
 }
 
+@media (min-width: 901px) and (min-height: 680px) {
+  .klnav-home {
+    overflow: hidden;
+  }
+}
+
 @media (max-width: 900px) {
+  .klnav-nav-meta {
+    display: none;
+  }
+
   .klnav-cards-grid {
     grid-template-columns: 1fr;
   }

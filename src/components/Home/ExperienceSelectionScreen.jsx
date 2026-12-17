@@ -1,14 +1,5 @@
 import React, { useMemo } from 'react';
-import {
-  Compass,
-  Gamepad2,
-  MapPin,
-  Navigation,
-  ArrowRight,
-  Sparkles,
-  Trophy,
-  Building2,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useGameStore } from '../../store/gameStore.js';
 import { BUILDINGS } from '../../data/buildings.js';
 import { ROADS } from '../../data/roads.js';
@@ -53,11 +44,15 @@ function CampusMapPreviewSVG() {
     >
       <defs>
         <linearGradient id="navMapBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#eff6ff" />
-          <stop offset="100%" stopColor="#dbeafe" />
+          <stop offset="0%" stopColor="#f0f7ff" />
+          <stop offset="100%" stopColor="#e0efff" />
         </linearGradient>
+        <pattern id="navMapGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#bfdbfe" strokeWidth="0.5" strokeOpacity="0.55" />
+        </pattern>
       </defs>
       <rect width={PREVIEW_W} height={PREVIEW_H} rx="12" fill="url(#navMapBg)" />
+      <rect width={PREVIEW_W} height={PREVIEW_H} rx="12" fill="url(#navMapGrid)" />
 
       {/* Sports Facilities */}
       {SPORTS_FACILITIES.map((f) => {
@@ -133,10 +128,25 @@ function CampusMapPreviewSVG() {
         { x: 20, z: 62.6, color: '#ea580c', label: 'Canteen' },
       ].map((pin) => (
         <g key={pin.label} transform={`translate(${mapX(pin.x)}, ${mapY(pin.z)})`}>
-          <circle r="6.5" fill={pin.color} fillOpacity="0.2" />
-          <circle r="3.6" fill={pin.color} stroke="#ffffff" strokeWidth="1.2" />
+          <circle r="7" fill={pin.color} fillOpacity="0.22" />
+          <circle r="3.8" fill={pin.color} stroke="#ffffff" strokeWidth="1.3" />
         </g>
       ))}
+
+      {/* Subtle Compass Indicator */}
+      <g transform={`translate(${PREVIEW_W - 22}, 22)`}>
+        <circle r="11" fill="#ffffff" fillOpacity="0.92" stroke="#cbd5e1" strokeWidth="0.9" />
+        <text
+          x="0"
+          y="3.5"
+          textAnchor="middle"
+          fontSize="9"
+          fontWeight="800"
+          fill="#1e3a8a"
+        >
+          N
+        </text>
+      </g>
     </svg>
   );
 }
@@ -144,12 +154,11 @@ function CampusMapPreviewSVG() {
 export default function ExperienceSelectionScreen() {
   const enterNavigationMode = useGameStore((s) => s.enterNavigationMode);
   const enterGameMode = useGameStore((s) => s.enterGameMode);
-  const hasStartedGame = useGameStore((s) => s.hasStartedGame);
 
   return (
     <div className="klnav-home">
       <div className="klnav-home-inner">
-        {/* Top Brand Header */}
+        {/* Centered Brand Pill Header */}
         <header className="klnav-home-header">
           <div className="klnav-brand-pill">
             <img
@@ -159,7 +168,9 @@ export default function ExperienceSelectionScreen() {
             />
             <div className="klnav-brand-divider" />
             <div className="klnav-brand-text">
-              <span className="klnav-brand-name">KL NAV</span>
+              <span className="klnav-brand-name">
+                <span className="kl-red">KL</span> NAV
+              </span>
               <span className="klnav-brand-sub">KL University · Vaddeswaram Campus</span>
             </div>
           </div>
@@ -167,7 +178,9 @@ export default function ExperienceSelectionScreen() {
 
         {/* Hero Heading */}
         <div className="klnav-hero">
-          <h1 className="klnav-hero-title">Welcome to KL NAV</h1>
+          <h1 className="klnav-hero-title">
+            Welcome to <span className="kl-red">KL</span> NAV
+          </h1>
           <p className="klnav-hero-subtitle">
             Your campus, your way. Navigate your university or explore it through an interactive adventure.
           </p>
@@ -179,26 +192,13 @@ export default function ExperienceSelectionScreen() {
           <article className="klnav-card klnav-card-nav" onClick={enterNavigationMode}>
             <div className="klnav-card-preview klnav-card-preview-nav">
               <CampusMapPreviewSVG />
-              <div className="klnav-preview-badge klnav-preview-badge-nav">
-                <Navigation size={13} />
-                <span>Interactive 3D Directory &amp; Routes</span>
-              </div>
             </div>
 
             <div className="klnav-card-body">
-              <div className="klnav-card-tag klnav-card-tag-nav">
-                <MapPin size={13} />
-                <span>WAYFINDING &amp; DIRECTORY</span>
-              </div>
               <h2 className="klnav-card-title klnav-card-title-nav">Campus Navigation</h2>
               <p className="klnav-card-desc klnav-card-desc-nav">
                 Find classrooms, departments, laboratories, libraries, offices, cafeterias, and other university facilities with ease.
               </p>
-
-              <div className="klnav-card-features klnav-card-features-nav">
-                <span><Building2 size={14} /> Searchable Directory</span>
-                <span><Compass size={14} /> Campus Road Directions</span>
-              </div>
 
               <button
                 type="button"
@@ -209,7 +209,7 @@ export default function ExperienceSelectionScreen() {
                 }}
               >
                 <span>Explore Campus Map</span>
-                <ArrowRight size={17} />
+                <ArrowRight size={16} />
               </button>
             </div>
           </article>
@@ -224,33 +224,14 @@ export default function ExperienceSelectionScreen() {
                   className="klnav-game-preview-img"
                   loading="eager"
                 />
-                <div className="klnav-game-preview-scrim" />
-                <div className="klnav-game-chips">
-                  <span>3D Third-Person Avatar</span>
-                  <span>10-Day Story Missions</span>
-                  <span>Campus Wallet &amp; Backpack</span>
-                </div>
-              </div>
-              <div className="klnav-preview-badge klnav-preview-badge-game">
-                <Sparkles size={13} />
-                <span>{hasStartedGame ? 'Adventure In Progress' : '3D Open-World Simulator'}</span>
               </div>
             </div>
 
             <div className="klnav-card-body">
-              <div className="klnav-card-tag klnav-card-tag-game">
-                <Trophy size={13} />
-                <span>INTERACTIVE ADVENTURE</span>
-              </div>
               <h2 className="klnav-card-title klnav-card-title-game">Campus Exploration Game</h2>
               <p className="klnav-card-desc klnav-card-desc-game">
                 Discover KL University through interactive exploration, missions, challenges, and exciting campus activities.
               </p>
-
-              <div className="klnav-card-features klnav-card-features-game">
-                <span><Sparkles size={14} /> Story &amp; Missions</span>
-                <span><Gamepad2 size={14} /> Walk, Sprint &amp; Explore</span>
-              </div>
 
               <button
                 type="button"
@@ -261,11 +242,15 @@ export default function ExperienceSelectionScreen() {
                 }}
               >
                 <span>Start Exploring</span>
-                <ArrowRight size={17} />
+                <ArrowRight size={16} />
               </button>
             </div>
           </article>
         </div>
+
+        <footer className="klnav-home-footer">
+          <span>KL NAV · KL University (Deemed to be University), Vaddeswaram</span>
+        </footer>
       </div>
     </div>
   );
